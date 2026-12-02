@@ -57,6 +57,7 @@ Intentionally not upgraded in this release:
 - No Kafka broker changes are required. The client stays on the 3.9 line.
 - Local builds need Maven 3.9 or later. `./mvnw` downloads Maven 3.9.16 automatically.
 - The Docker builder stage now uses Maven 3.9. The runtime image (`eclipse-temurin:21-jre-alpine`) is unchanged.
+- **Docker builds now take `MAVEN_GITHUB_TOKEN` as a BuildKit secret instead of a build argument**, so the token is no longer stored in the image. `docker compose build` and the shared GitHub Docker workflows handle this already. Any other pipeline that builds the image (for example a CDOT release pipeline) must switch from `--build-arg MAVEN_GITHUB_TOKEN=...` to `--secret id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN`. Without the secret the build fails with `secret MAVEN_GITHUB_TOKEN: not found`. `MAVEN_GITHUB_ORG` is still a build argument.
 
 
 Version 3.3.0
