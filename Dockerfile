@@ -1,23 +1,28 @@
+# syntax=docker/dockerfile:1
+
 FROM maven:3.9-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /home
 
-ARG MAVEN_GITHUB_TOKEN
 ARG MAVEN_GITHUB_ORG
-
-ENV MAVEN_GITHUB_TOKEN=$MAVEN_GITHUB_TOKEN
 ENV MAVEN_GITHUB_ORG=$MAVEN_GITHUB_ORG
 
 COPY ./jpo-geojsonconverter/pom.xml ./jpo-geojsonconverter/
 COPY ./jpo-geojsonconverter/settings.xml ./jpo-geojsonconverter/
 
+# The GitHub Packages token is passed as a BuildKit secret (id MAVEN_GITHUB_TOKEN), not a build arg,
+# so it is exposed only to the RUN steps that need it and never stored in the image or its history.
+#   docker build --secret id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN --build-arg MAVEN_GITHUB_ORG=<org> .
+
 # Download dependencies alone to cache them first
 WORKDIR /home/jpo-geojsonconverter
-RUN mvn -s settings.xml dependency:resolve
+RUN --mount=type=secret,id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN,required=true \
+    mvn -s settings.xml dependency:resolve
 
 # Copy the source code and build the geojson converter
 COPY ./jpo-geojsonconverter/src ./src
-RUN mvn -s settings.xml install -DskipTests
+RUN --mount=type=secret,id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN,required=true \
+    mvn -s settings.xml install -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 
