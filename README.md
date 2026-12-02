@@ -1073,10 +1073,10 @@ These variables are required for the image during runtime:
 
 #### Image Building Environmental Variables
 
-These variables are passed into the Docker image as build arguments and allow for pulling the jpo-ode `.jar` files from GitHub Maven Central.
+These variables allow the Docker build to pull the jpo-ode `.jar` files from GitHub Maven Central.
 
-- The `MAVEN_GITHUB_TOKEN` environment variable is the value of the generated token from xxx used for pulling the jpo-ode java image.
-- The `MAVEN_GITHUB_ORG` environment variable is the name of the GitHub organization to use for the jpo-ode repository.
+- The `MAVEN_GITHUB_TOKEN` environment variable is the value of the generated token from xxx used for pulling the jpo-ode java image. It is passed to the build as a BuildKit secret, not a build argument, so it is not stored in the image. `docker compose build` reads it from the environment or `.env`. With `docker build`, pass `--secret id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN`.
+- The `MAVEN_GITHUB_ORG` environment variable is the name of the GitHub organization to use for the jpo-ode repository. It is passed as a build argument (`--build-arg MAVEN_GITHUB_ORG=<org>`).
 
 ### Values
 
