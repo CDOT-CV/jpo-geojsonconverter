@@ -1,20 +1,18 @@
 package us.dot.its.jpo.geojsonconverter.converter.rtcm;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import java.util.stream.Stream;
+
+import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.asn.j2735.r2024.RTCMcorrections.RTCMcorrectionsMessageFrame;
+import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 import us.dot.its.jpo.geojsonconverter.pojos.ProcessedValidationMessage;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.rtcm.ProcessedRTCM;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.rtcm.RTCMProperties;
 
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -26,11 +24,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @Slf4j
 public class RTCMConverterTest {
 
-    private final static ObjectMapper mapper = new ObjectMapper();
+    private final static JsonMapper mapper = DateJsonMapper.getInstance();
 
     @ParameterizedTest
     @MethodSource("params")
-    public void testProcessRtcm(String rtcmJson, boolean expectCti4501Conformant, String expectValidationMessageIncludes, Long expectUtcTime) throws JsonProcessingException {
+    public void testProcessRtcm(String rtcmJson, boolean expectCti4501Conformant, String expectValidationMessageIncludes, Long expectUtcTime) {
         RTCMDecoder decoder = new RTCMDecoder(false);
         RTCMConverter converter = new RTCMConverter(decoder);
         RTCMcorrectionsMessageFrame messageFrame = mapper.readValue(rtcmJson, RTCMcorrectionsMessageFrame.class);

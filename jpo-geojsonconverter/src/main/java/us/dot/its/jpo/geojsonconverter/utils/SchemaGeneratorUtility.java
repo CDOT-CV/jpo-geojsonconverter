@@ -1,12 +1,13 @@
 package us.dot.its.jpo.geojsonconverter.utils;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.github.victools.jsonschema.generator.*;
 import com.github.victools.jsonschema.module.jackson.JacksonModule;
 import lombok.extern.slf4j.Slf4j;
+import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.bsm.ProcessedBsm;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.map.ProcessedMap;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.psm.ProcessedPsm;
@@ -37,7 +38,7 @@ public class SchemaGeneratorUtility {
             Class<?>[] targetClasses = {ProcessedPsm.class, ProcessedBsm.class, ProcessedMap.class, ProcessedSpat.class,
                     ProcessedRTCM.class, ProcessedSrm.class, ProcessedSsm.class, ProcessedTim.class};
 
-            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectMapper objectMapper = DateJsonMapper.getInstance();
 
             SchemaGeneratorConfigBuilder configBuilder =
                     new SchemaGeneratorConfigBuilder(objectMapper, SchemaVersion.DRAFT_2020_12,

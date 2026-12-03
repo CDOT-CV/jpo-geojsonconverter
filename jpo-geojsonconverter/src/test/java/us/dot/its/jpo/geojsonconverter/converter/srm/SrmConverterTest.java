@@ -1,14 +1,14 @@
 package us.dot.its.jpo.geojsonconverter.converter.srm;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import java.util.stream.Stream;
+
+import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.asn.j2735.r2024.SignalRequestMessage.SignalRequestMessageMessageFrame;
+import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.srm.ProcessedSignalRequest;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.srm.ProcessedSrm;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.srm.SrmProperties;
@@ -29,11 +29,11 @@ import static us.dot.its.jpo.geojsonconverter.TestResourceUtil.loadResource;
 @Slf4j
 public class SrmConverterTest {
 
-    private final static ObjectMapper mapper = new ObjectMapper();
+    private final static JsonMapper mapper = DateJsonMapper.getInstance();
 
     @ParameterizedTest
     @MethodSource("params")
-    public void testProcessSrm(String srmJson, int expectNumberOfRequests) throws JsonProcessingException {
+    public void testProcessSrm(String srmJson, int expectNumberOfRequests) {
         SrmConverter srmConverter = new SrmConverter();
         SignalRequestMessageMessageFrame messageFrame =
                 mapper.readValue(srmJson, SignalRequestMessageMessageFrame.class);

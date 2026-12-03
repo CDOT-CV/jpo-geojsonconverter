@@ -1,6 +1,5 @@
 package us.dot.its.jpo.geojsonconverter.converter.tim;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import us.dot.its.jpo.asn.j2735.r2024.Common.NodeSetXY;
@@ -59,8 +58,7 @@ class TimConverter_NodeElevationAndWidthTest {
                 equalTo(Arrays.<Double>asList(null, null, null, null, null, null, null, null, null)));
     }
 
-    private void testElevationAndWidthProfileNumberOfNodes(String travelerInformationJson)
-            throws JsonProcessingException {
+    private void testElevationAndWidthProfileNumberOfNodes(String travelerInformationJson) {
         var mapper = DateJsonMapper.getInstance();
         TravelerInformation tim = mapper.readValue(travelerInformationJson, TravelerInformation.class);
         OdeMessageFrameMetadata mockMetadata = new OdeMessageFrameMetadata();

@@ -3,9 +3,10 @@ package us.dot.its.jpo.geojsonconverter.converter.ssm;
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import org.junit.jupiter.api.Test;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.asn.j2735.r2024.SignalStatusMessage.SignalStatusMessageMessageFrame;
+import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 import us.dot.its.jpo.geojsonconverter.pojos.ssm.ProcessedSsm;
 import us.dot.its.jpo.geojsonconverter.utils.ProcessedSchemaVersions;
 import static us.dot.its.jpo.geojsonconverter.TestResourceUtil.loadResource;
@@ -14,7 +15,7 @@ import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson;
 @Slf4j
 public class SsmSerializationTest {
 
-    private final static ObjectMapper mapper = new ObjectMapper();
+    private final static JsonMapper mapper = DateJsonMapper.getInstance();
 
     @Test
     public void testProcessSsmSerialization() throws IOException {
