@@ -36,7 +36,7 @@ Enhancements in this release:
 | JaCoCo Maven plugin | 0.8.14 | 0.8.16 |
 | Sonar Maven plugin | 3.10.0.2594 | 5.9.0.7382 |
 | `maven-jar-plugin` (`package-jar` profile) | 3.2.0 | Boot-managed (3.5.1) |
-| Maven wrapper | Maven 3.9.9, wrapper 3.2.0 | Maven 3.9.16, wrapper 3.3.4 |
+| Maven (via `mvnw`) | 3.9.9 | 3.9.16 |
 | Docker builder image | `maven:3.8-eclipse-temurin-21-alpine` | `maven:3.9-eclipse-temurin-21-alpine` |
 | Devcontainer Maven / Kafka | 3.6.3 / 3.6.1 | 3.9.16 / 3.9.2 |
 
@@ -57,7 +57,6 @@ Intentionally not upgraded in this release:
 - No Kafka broker changes are required. The client stays on the 3.9 line.
 - Local builds need Maven 3.9 or later. `./mvnw` downloads Maven 3.9.16 automatically.
 - The Docker builder stage now uses Maven 3.9. The runtime image (`eclipse-temurin:21-jre-alpine`) is unchanged.
-- **Docker builds now take `MAVEN_GITHUB_TOKEN` as a BuildKit secret** (`--secret id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN`). The token stays out of the image, and `docker compose build` and the shared GitHub Docker workflows already pass it this way. Passing it as `--build-arg MAVEN_GITHUB_TOKEN=...` still works but is **deprecated**, because build args are recorded in the image history. Other pipelines that build the image, such as the CDOT Azure release pipeline, should switch to the secret before that fallback is removed. `MAVEN_GITHUB_ORG` is still a build argument.
 
 
 Version 3.3.0
