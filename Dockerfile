@@ -10,19 +10,30 @@ ENV MAVEN_GITHUB_ORG=$MAVEN_GITHUB_ORG
 COPY ./jpo-geojsonconverter/pom.xml ./jpo-geojsonconverter/
 COPY ./jpo-geojsonconverter/settings.xml ./jpo-geojsonconverter/
 
-# The GitHub Packages token is passed as a BuildKit secret (id MAVEN_GITHUB_TOKEN), not a build arg,
-# so it is exposed only to the RUN steps that need it and never stored in the image or its history.
+# The GitHub Packages token should be passed as a BuildKit secret (id MAVEN_GITHUB_TOKEN), which is
+# exposed only to the RUN steps that need it and never stored in the image or its history:
 #   docker build --secret id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN --build-arg MAVEN_GITHUB_ORG=<org> .
+#
+# DEPRECATED fallback: --build-arg MAVEN_GITHUB_TOKEN=<token> still works, so pipelines that have not
+# switched to the secret yet keep building. A build arg is recorded in the image history, so remove
+# this ARG once every pipeline passes the secret. When both are given, the secret wins.
+ARG MAVEN_GITHUB_TOKEN=""
 
 # Download dependencies alone to cache them first
 WORKDIR /home/jpo-geojsonconverter
-RUN --mount=type=secret,id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN,required=true \
-    mvn -s settings.xml dependency:resolve
+RUN --mount=type=secret,id=MAVEN_GITHUB_TOKEN,required=false \
+    if [ -s /run/secrets/MAVEN_GITHUB_TOKEN ]; then MAVEN_GITHUB_TOKEN="$(cat /run/secrets/MAVEN_GITHUB_TOKEN)"; fi \
+    && [ -n "$MAVEN_GITHUB_TOKEN" ] || { echo "MAVEN_GITHUB_TOKEN not provided; pass --secret id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN" >&2; exit 1; } \
+    && export MAVEN_GITHUB_TOKEN \
+    && mvn -s settings.xml dependency:resolve
 
 # Copy the source code and build the geojson converter
 COPY ./jpo-geojsonconverter/src ./src
-RUN --mount=type=secret,id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN,required=true \
-    mvn -s settings.xml install -DskipTests
+RUN --mount=type=secret,id=MAVEN_GITHUB_TOKEN,required=false \
+    if [ -s /run/secrets/MAVEN_GITHUB_TOKEN ]; then MAVEN_GITHUB_TOKEN="$(cat /run/secrets/MAVEN_GITHUB_TOKEN)"; fi \
+    && [ -n "$MAVEN_GITHUB_TOKEN" ] || { echo "MAVEN_GITHUB_TOKEN not provided; pass --secret id=MAVEN_GITHUB_TOKEN,env=MAVEN_GITHUB_TOKEN" >&2; exit 1; } \
+    && export MAVEN_GITHUB_TOKEN \
+    && mvn -s settings.xml install -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 
