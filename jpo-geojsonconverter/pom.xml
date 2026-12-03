@@ -23,7 +23,7 @@
     <description>J2735 message to GeoJSON converter for US DOT ITS JPO ODE</description>
     <properties>
         <java.version>21</java.version>
-        <jpoode.version>7.0.0-alpha2</jpoode.version>
+        <jpoode.version>7.0.0-alpha3-SNAPSHOT</jpoode.version>
         <sonar.organization>usdot-jpo-ode</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.exclusions>src/main/**/GeoJsonConverterApplication.java,
@@ -40,6 +40,8 @@
         <!-- Allow override of github organization when publishing artifacts to github -->
         <github_organization>usdot-jpo-ode</github_organization>
         <jsonschema.generator.version>4.38.0</jsonschema.generator.version>
+        <jackson-bom.version>3.1.8</jackson-bom.version>
+        <jackson-2-bom.version>2.21.5</jackson-2-bom.version>
     </properties>
     <dependencies>
         <!-- Spring Boot Dependencies -->
@@ -138,7 +140,7 @@
         <!-- JPO-ODE Module Dependencies -->
         <!-- NOTE: These are pulled from GitHub Maven Central -->
         <dependency>
-            <groupId>usdot.jpo.ode</groupId>
+            <groupId>io.github.usdot-jpo-ode</groupId>
             <artifactId>jpo-ode-core</artifactId>
             <version>${jpoode.version}</version>
             <exclusions>
@@ -150,7 +152,7 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>usdot.jpo.ode</groupId>
+            <groupId>io.github.usdot-jpo-ode</groupId>
             <artifactId>jpo-ode-plugins</artifactId>
             <version>${jpoode.version}</version>
         </dependency>
@@ -159,7 +161,7 @@
         <dependency>
             <groupId>com.networknt</groupId>
             <artifactId>json-schema-validator</artifactId>
-            <version>2.0.1</version>
+            <version>3.0.9</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -168,8 +170,8 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>com.fasterxml.jackson.datatype</groupId>
-            <artifactId>jackson-datatype-jsr310</artifactId>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
         </dependency>
         <dependency>
             <groupId>org.locationtech.jts</groupId>
