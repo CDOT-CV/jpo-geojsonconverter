@@ -10,9 +10,8 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        MAVEN_GITHUB_TOKEN: ${MAVEN_GITHUB_TOKEN:?error}
         MAVEN_GITHUB_ORG: ${MAVEN_GITHUB_ORG:?error}
-      secrets:
-        - MAVEN_GITHUB_TOKEN
     image: jpo_geojsonconverter:latest
     restart: ${RESTART_POLICY}
     deploy:
@@ -48,9 +47,8 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        MAVEN_GITHUB_TOKEN: ${MAVEN_GITHUB_TOKEN:?error}
         MAVEN_GITHUB_ORG: ${MAVEN_GITHUB_ORG:?error}
-      secrets:
-        - MAVEN_GITHUB_TOKEN
     image: jpo_geojsonconverter:latest
     restart: ${RESTART_POLICY}
     deploy:
@@ -168,9 +166,3 @@ services:
       options:
         max-size: "10m"
         max-file: "5"
-
-secrets:
-  # GitHub Packages token for pulling the jpo-ode artifacts at build time, read from the
-  # MAVEN_GITHUB_TOKEN environment variable (or .env) and passed to the build as a BuildKit secret
-  MAVEN_GITHUB_TOKEN:
-    environment: MAVEN_GITHUB_TOKEN
