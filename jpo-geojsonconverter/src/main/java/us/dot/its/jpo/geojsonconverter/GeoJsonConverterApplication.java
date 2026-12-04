@@ -56,9 +56,7 @@ public class GeoJsonConverterApplication {
       };
    }
 
-   @Bean
-   public JsonMapper jsonMapper() {
-      return DateJsonMapper.getInstance();
-   }
+   // Note: Customizing JsonMapper isn't necessary for Jackson 3, which includes java.time support and
+   // already has WRITE_DATES_AS_TIMESTAMPS=false by default
 
 }
