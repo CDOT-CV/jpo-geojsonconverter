@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 
 import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.asn.j2735.r2024.SignalStatusMessage.SignalStatusMessageMessageFrame;
-import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
+import us.dot.its.jpo.geojsonconverter.JsonUtil;
 import us.dot.its.jpo.geojsonconverter.pojos.ssm.ProcessedSsm;
 import java.io.IOException;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -19,7 +19,7 @@ import static us.dot.its.jpo.geojsonconverter.TestResourceUtil.loadResource;
 @Slf4j
 public class SsmConverterTest {
 
-    private final static JsonMapper mapper = DateJsonMapper.getInstance();
+    private final static JsonMapper mapper = JsonUtil.getStrictJsonMapper();
 
     @ParameterizedTest
     @MethodSource("params")

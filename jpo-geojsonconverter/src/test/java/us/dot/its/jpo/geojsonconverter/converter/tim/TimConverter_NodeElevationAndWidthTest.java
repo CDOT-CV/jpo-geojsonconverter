@@ -6,7 +6,7 @@ import us.dot.its.jpo.asn.j2735.r2024.Common.NodeSetXY;
 import us.dot.its.jpo.asn.j2735.r2024.TravelerInformation.GeographicalPath;
 import us.dot.its.jpo.asn.j2735.r2024.TravelerInformation.TravelerDataFrame;
 import us.dot.its.jpo.asn.j2735.r2024.TravelerInformation.TravelerInformation;
-import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
+import us.dot.its.jpo.geojsonconverter.JsonUtil;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.tim.*;
 import us.dot.its.jpo.geojsonconverter.pojos.tim.ProcessedTim;
 import us.dot.its.jpo.ode.model.OdeMessageFrameMetadata;
@@ -40,7 +40,7 @@ class TimConverter_NodeElevationAndWidthTest {
 
     @Test
     void testLaneWidthOffsetsWithoutDefaultProduceUnknownNodeWidths() throws IOException {
-        var mapper = DateJsonMapper.getInstance();
+        var mapper = JsonUtil.getStrictJsonMapper();
         TravelerInformation tim = mapper.readValue(loadResource(TIM_WITH_NODE_ELEVATION_AND_WIDTH),
                 TravelerInformation.class);
         GeographicalPath path = tim.getDataFrames().get(0).getRegions().get(0);
@@ -59,7 +59,7 @@ class TimConverter_NodeElevationAndWidthTest {
     }
 
     private void testElevationAndWidthProfileNumberOfNodes(String travelerInformationJson) {
-        var mapper = DateJsonMapper.getInstance();
+        var mapper = JsonUtil.getStrictJsonMapper();
         TravelerInformation tim = mapper.readValue(travelerInformationJson, TravelerInformation.class);
         OdeMessageFrameMetadata mockMetadata = new OdeMessageFrameMetadata();
         TimConverter timConverter = new TimConverter(new TimGeometryConverter());

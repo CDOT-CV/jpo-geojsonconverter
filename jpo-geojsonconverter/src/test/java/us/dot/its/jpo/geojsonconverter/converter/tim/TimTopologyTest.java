@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.JsonNode;
 
-import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
+import us.dot.its.jpo.geojsonconverter.JsonUtil;
 import us.dot.its.jpo.geojsonconverter.partitioner.RsuTimKey;
 import us.dot.its.jpo.geojsonconverter.pojos.tim.ProcessedTim;
 import us.dot.its.jpo.geojsonconverter.serialization.deserializers.JsonDeserializer;
@@ -99,7 +99,7 @@ class TimTopologyTest {
 
             inputTopic.pipeInput(loadResource("/json/sample.ode-tim-with-signature.json"));
 
-            JsonNode signedDataMetadata = DateJsonMapper.getInstance().readTree(outputTopic.readValue())
+            JsonNode signedDataMetadata = JsonUtil.getStrictJsonMapper().readTree(outputTopic.readValue())
                     .path("signedDataMetadata");
             assertEquals("2026-06-08T23:59:14.142Z", signedDataMetadata.path("generationTime").asText());
             assertEquals("2026-06-09T03:59:14.142Z", signedDataMetadata.path("expiryTime").asText());

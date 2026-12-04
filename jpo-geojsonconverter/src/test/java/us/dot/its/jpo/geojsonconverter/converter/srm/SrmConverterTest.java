@@ -8,17 +8,14 @@ import java.util.stream.Stream;
 
 import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.asn.j2735.r2024.SignalRequestMessage.SignalRequestMessageMessageFrame;
-import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
+import us.dot.its.jpo.geojsonconverter.JsonUtil;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.srm.ProcessedSignalRequest;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.srm.ProcessedSrm;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.srm.SrmProperties;
 
 import java.io.IOException;
 import java.time.ZonedDateTime;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
-
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,7 +26,7 @@ import static us.dot.its.jpo.geojsonconverter.TestResourceUtil.loadResource;
 @Slf4j
 public class SrmConverterTest {
 
-    private final static JsonMapper mapper = DateJsonMapper.getInstance();
+    private final static JsonMapper mapper = JsonUtil.getStrictJsonMapper();
 
     @ParameterizedTest
     @MethodSource("params")

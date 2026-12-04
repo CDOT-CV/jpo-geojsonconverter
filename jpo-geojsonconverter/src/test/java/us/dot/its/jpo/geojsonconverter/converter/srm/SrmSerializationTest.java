@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.asn.j2735.r2024.SignalRequestMessage.SignalRequestMessageMessageFrame;
-import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
+import us.dot.its.jpo.geojsonconverter.JsonUtil;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.srm.ProcessedSrm;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.srm.SrmProperties;
 import us.dot.its.jpo.geojsonconverter.utils.ProcessedSchemaVersions;
@@ -16,7 +16,7 @@ import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson;
 @Slf4j
 public class SrmSerializationTest {
 
-    private final static JsonMapper mapper = DateJsonMapper.getInstance();
+    private final static JsonMapper mapper = JsonUtil.getStrictJsonMapper();
 
     @Test
     public void testProcessSrmSerialization() throws IOException {
