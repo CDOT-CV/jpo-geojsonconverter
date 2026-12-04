@@ -30,10 +30,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
-import tools.jackson.databind.json.JsonMapper;
-
-
-
 @SpringBootApplication
 @EnableConfigurationProperties(GeoJsonConverterProperties.class)
 public class GeoJsonConverterApplication {

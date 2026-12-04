@@ -13,9 +13,8 @@ public class JsonUtil {
     }
 
     /**
-     * -- GETTER --
-     * Get strict json mapper for round-trip/regression testing.
-     * Fails on unknown properties
+     * Get strict json mapper for round-trip/regression testing,
+     * fails on unknown properties
      */
     @Getter
     final static JsonMapper strictJsonMapper;

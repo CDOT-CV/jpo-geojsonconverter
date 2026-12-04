@@ -11,7 +11,7 @@ public class DateJsonMapper {
     final static JsonMapper jsonMapper;
 
     static {
-        // Initialize the ObjectMapper for general use
+        // Initialize the JsonMapper for general use
         jsonMapper =
                 JsonMapper.builderWithJackson2Defaults()
                     .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
