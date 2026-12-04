@@ -10,9 +10,10 @@ import lombok.Getter;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.Resource;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
 import org.springframework.core.io.ResourceLoader;
+import tools.jackson.databind.json.JsonMapper;
+import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 
 /**
  * Class for a validator to validate a JSON document against a
@@ -28,7 +29,7 @@ public abstract class AbstractJsonValidator {
         this.jsonSchemaResource = loadJsonSchemaResource(schemaLocation);
     }
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final JsonMapper mapper = DateJsonMapper.getInstance();
     @Getter
     private final Resource jsonSchemaResource;
     private Schema jsonSchema;

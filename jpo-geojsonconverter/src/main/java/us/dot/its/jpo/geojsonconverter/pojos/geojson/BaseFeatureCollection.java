@@ -1,9 +1,9 @@
 package us.dot.its.jpo.geojsonconverter.pojos.geojson;
 
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 
 import org.slf4j.Logger;
@@ -32,11 +32,11 @@ public abstract class BaseFeatureCollection<TFeature> {
 
     @Override
     public String toString() {
-        ObjectMapper mapper = DateJsonMapper.getInstance();
+        JsonMapper mapper = DateJsonMapper.getInstance();
         String testReturn = "";
         try {
             testReturn = (mapper.writeValueAsString(this));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             logger.error(e.getMessage(), e);
         }
         return testReturn;

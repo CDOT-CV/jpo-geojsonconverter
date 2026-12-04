@@ -30,11 +30,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-
-
 @SpringBootApplication
 @EnableConfigurationProperties(GeoJsonConverterProperties.class)
 public class GeoJsonConverterApplication {
@@ -57,12 +52,7 @@ public class GeoJsonConverterApplication {
       };
    }
 
-   @Bean
-   public JsonMapper jsonMapper() {
-      return JsonMapper.builder()
-         .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-         .addModule(new JavaTimeModule())
-         .build();
-   }
+   // Note: Customizing JsonMapper isn't necessary for Jackson 3, which includes java.time support and
+   // already has WRITE_DATES_AS_TIMESTAMPS=false by default
 
 }
