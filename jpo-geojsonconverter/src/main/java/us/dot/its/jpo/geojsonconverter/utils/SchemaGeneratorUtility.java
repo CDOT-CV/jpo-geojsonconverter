@@ -5,7 +5,7 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 import com.github.victools.jsonschema.generator.*;
-import com.github.victools.jsonschema.module.jackson.JacksonModule;
+import com.github.victools.jsonschema.module.jackson.JacksonSchemaModule;
 import lombok.extern.slf4j.Slf4j;
 import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.bsm.ProcessedBsm;
@@ -45,7 +45,7 @@ public class SchemaGeneratorUtility {
                     new SchemaGeneratorConfigBuilder(objectMapper, SchemaVersion.DRAFT_2020_12,
                             OptionPreset.PLAIN_JSON);
 
-            configBuilder.with(new JacksonModule());
+            configBuilder.with(new JacksonSchemaModule());
 
             configBuilder.with(Option.EXTRA_OPEN_API_FORMAT_VALUES)
                     .with(Option.DEFINITIONS_FOR_ALL_OBJECTS)
