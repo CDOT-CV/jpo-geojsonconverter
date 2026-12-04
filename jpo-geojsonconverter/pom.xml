@@ -141,7 +141,7 @@
         <!-- JPO-ODE Module Dependencies -->
         <!-- NOTE: These are pulled from GitHub Maven Central -->
         <dependency>
-            <groupId>io.github.usdot-jpo-ode</groupId>
+            <groupId>io.github.cdot-cv</groupId>
             <artifactId>jpo-ode-core</artifactId>
             <version>${jpoode.version}</version>
             <exclusions>
@@ -153,7 +153,7 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>io.github.usdot-jpo-ode</groupId>
+            <groupId>io.github.cdot-cv</groupId>
             <artifactId>jpo-ode-plugins</artifactId>
             <version>${jpoode.version}</version>
         </dependency>
@@ -222,6 +222,17 @@
             <name>OSGeo Release Repository</name>
             <url>https://repo.osgeo.org/repository/release/</url>
             <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+        <repository>
+            <name>Central Portal Snapshots</name>
+            <id>central-portal-snapshots</id>
+            <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+            <releases>
+                <enabled>false</enabled>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
         </repository>
     </repositories>
     <build>
