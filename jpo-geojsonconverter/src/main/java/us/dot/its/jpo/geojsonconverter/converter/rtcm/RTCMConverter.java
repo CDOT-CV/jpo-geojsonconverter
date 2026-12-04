@@ -215,11 +215,14 @@ public class RTCMConverter {
             decodedMessage.setDecodedMessage(node);
 
             if (node.has("type")) {
-                types.add(node.get("type").asInt());
+                // use asInt with default value to avoid throwing on unparseable in Jackson 3
+                // (difference from Jackson 2)
+                types.add(node.get("type").asInt(0));
             }
 
             if (node.has("station_id")) {
-                properties.setStationId(node.get("station_id").asInt());
+                // use asInt with default value to avoid throwing on unparseable in Jackson 3
+                properties.setStationId(node.get("station_id").asInt(0));
             }
         }
 
