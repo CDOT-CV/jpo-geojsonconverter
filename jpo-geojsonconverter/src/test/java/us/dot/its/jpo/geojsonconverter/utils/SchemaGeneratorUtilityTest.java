@@ -44,8 +44,8 @@ public class SchemaGeneratorUtilityTest {
         JsonNode utcTimeStampTs = properties.path("utcTimeStampTS");
 
         assertTrue(utcTimeStampTs.isObject());
-        assertEquals("string", utcTimeStampTs.path("type").asText());
-        assertEquals("date-time", utcTimeStampTs.path("format").asText());
+        assertEquals("string", utcTimeStampTs.path("type").asString());
+        assertEquals("date-time", utcTimeStampTs.path("format").asString());
         assertFalse(properties.has("getUtcTimeStampTS()"));
         assertFalse(properties.has("class()"));
     }
@@ -85,8 +85,8 @@ public class SchemaGeneratorUtilityTest {
 
         JsonNode utcTimeStampTs = result.path("properties").path("utcTimeStampTS");
         assertTrue(utcTimeStampTs.isObject());
-        assertEquals("string", utcTimeStampTs.path("type").asText());
-        assertEquals("date-time", utcTimeStampTs.path("format").asText());
+        assertEquals("string", utcTimeStampTs.path("type").asString());
+        assertEquals("date-time", utcTimeStampTs.path("format").asString());
     }
 
     @Test
@@ -101,7 +101,7 @@ public class SchemaGeneratorUtilityTest {
         JsonNode result = invokeEnsureUtcTimeStampTsProperty(schema);
 
         JsonNode utcTimeStampTs = result.path("properties").path("utcTimeStampTS");
-        assertEquals("custom-format", utcTimeStampTs.path("format").asText());
+        assertEquals("custom-format", utcTimeStampTs.path("format").asString());
     }
 
     @Test

@@ -101,10 +101,10 @@ class TimTopologyTest {
 
             JsonNode signedDataMetadata = JsonUtil.getStrictJsonMapper().readTree(outputTopic.readValue())
                     .path("signedDataMetadata");
-            assertEquals("2026-06-08T23:59:14.142Z", signedDataMetadata.path("generationTime").asText());
-            assertEquals("2026-06-09T03:59:14.142Z", signedDataMetadata.path("expiryTime").asText());
-            assertEquals("2026-06-04T19:42:18.000Z", signedDataMetadata.path("certificateValidityStart").asText());
-            assertEquals("2026-06-11T20:42:18.000Z", signedDataMetadata.path("certificateValidityEnd").asText());
+            assertEquals("2026-06-08T23:59:14.142Z", signedDataMetadata.path("generationTime").asString());
+            assertEquals("2026-06-09T03:59:14.142Z", signedDataMetadata.path("expiryTime").asString());
+            assertEquals("2026-06-04T19:42:18.000Z", signedDataMetadata.path("certificateValidityStart").asString());
+            assertEquals("2026-06-11T20:42:18.000Z", signedDataMetadata.path("certificateValidityEnd").asString());
         }
     }
 

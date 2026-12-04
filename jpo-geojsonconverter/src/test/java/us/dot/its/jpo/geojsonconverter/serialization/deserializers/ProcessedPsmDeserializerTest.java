@@ -13,10 +13,10 @@ import us.dot.its.jpo.geojsonconverter.pojos.geojson.Point;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.psm.ProcessedPersonalDeviceUserType;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.psm.ProcessedPsm;
 
-public class ProcessedPsmDeserializerTest {
+class ProcessedPsmDeserializerTest {
 
     @Test
-    public void deserializesProcessedPsmFixture() throws IOException {
+    void deserializesProcessedPsmFixture() throws IOException {
         byte[] psmBytes = loadResource("classpath:json/sample.processed-psm.json").getBytes(StandardCharsets.UTF_8);
 
         try (var deserializer = new ProcessedPsmDeserializer<Point>(Point.class)) {
@@ -41,14 +41,14 @@ public class ProcessedPsmDeserializerTest {
     }
 
     @Test
-    public void returnsNullForNullData() {
+    void returnsNullForNullData() {
         try (var deserializer = new ProcessedPsmDeserializer<Point>(Point.class)) {
             assertNull(deserializer.deserialize("topic", null));
         }
     }
 
     @Test
-    public void throwsRuntimeExceptionNamingTopicForMalformedJson() {
+    void throwsRuntimeExceptionNamingTopicForMalformedJson() {
         byte[] malformed = "{".getBytes(StandardCharsets.UTF_8);
 
         try (var deserializer = new ProcessedPsmDeserializer<Point>(Point.class)) {

@@ -17,7 +17,7 @@ public class JsonUtil {
      * fails on unknown properties
      */
     @Getter
-    final static JsonMapper strictJsonMapper;
+    static final JsonMapper strictJsonMapper;
 
 
 }

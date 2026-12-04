@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @Slf4j
 public class RTCMConverterTest {
 
-    private final static JsonMapper mapper = JsonUtil.getStrictJsonMapper();
+    private static final JsonMapper mapper = JsonUtil.getStrictJsonMapper();
 
     @ParameterizedTest
     @MethodSource("params")

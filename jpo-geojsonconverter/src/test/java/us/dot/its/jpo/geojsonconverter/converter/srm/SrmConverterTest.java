@@ -26,7 +26,7 @@ import static us.dot.its.jpo.geojsonconverter.TestResourceUtil.loadResource;
 @Slf4j
 public class SrmConverterTest {
 
-    private final static JsonMapper mapper = JsonUtil.getStrictJsonMapper();
+    private static final JsonMapper mapper = JsonUtil.getStrictJsonMapper();
 
     @ParameterizedTest
     @MethodSource("params")

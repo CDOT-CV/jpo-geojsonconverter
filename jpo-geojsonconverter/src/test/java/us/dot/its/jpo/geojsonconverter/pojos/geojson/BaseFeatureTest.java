@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
-public class BaseFeatureTest {
+class BaseFeatureTest {
 
     @Test
-    public void toStringReturnsEmptyStringWhenSerializationFails() {
+    void toStringReturnsEmptyStringWhenSerializationFails() {
         var feature = new BaseFeature<Integer, Point, UnserializableProperties>(
                 1, new Point(-105.0, 40.0), new UnserializableProperties()) {};
 

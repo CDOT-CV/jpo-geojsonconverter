@@ -10,11 +10,11 @@ import us.dot.its.jpo.geojsonconverter.pojos.geojson.map.MapFeature;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.map.MapFeatureCollection;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.map.MapProperties;
 
-public class BaseFeatureCollectionTest {
+class BaseFeatureCollectionTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    public void toStringWritesGeoJsonFeatureCollection() {
+    void toStringWritesGeoJsonFeatureCollection() {
         var properties = new MapProperties();
         properties.setLaneId(5);
         var geometry = new LineString(new double[][] {{-105.0, 40.0}, {-105.1, 40.1}});
@@ -33,7 +33,7 @@ public class BaseFeatureCollectionTest {
     }
 
     @Test
-    public void toStringReturnsEmptyStringWhenSerializationFails() {
+    void toStringReturnsEmptyStringWhenSerializationFails() {
         var collection = new BaseFeatureCollection<UnserializableFeature>(
                 new UnserializableFeature[] {new UnserializableFeature()}) {};
 

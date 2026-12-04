@@ -16,7 +16,7 @@ import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson;
 @Slf4j
 public class SrmSerializationTest {
 
-    private final static JsonMapper mapper = JsonUtil.getStrictJsonMapper();
+    private static final JsonMapper mapper = JsonUtil.getStrictJsonMapper();
 
     @Test
     public void testProcessSrmSerialization() throws IOException {

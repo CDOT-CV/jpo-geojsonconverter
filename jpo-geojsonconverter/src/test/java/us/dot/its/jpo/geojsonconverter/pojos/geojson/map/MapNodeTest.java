@@ -19,12 +19,12 @@ import us.dot.its.jpo.geojsonconverter.pojos.geojson.LineString;
  * Regression tests for the JSON property names of {@link MapNode}.  The published names are
  * "dwidth" and "delevation", as Jackson 2 derived them from the Lombok getters.
  */
-public class MapNodeTest {
+class MapNodeTest {
 
     private final JsonMapper mapper = DateJsonMapper.getInstance();
 
     @Test
-    public void serializesLowercasePropertyNames() {
+    void serializesLowercasePropertyNames() {
         var node = new MapNode();
         node.setDWidth(5);
         node.setDElevation(7);
@@ -40,7 +40,7 @@ public class MapNodeTest {
     }
 
     @Test
-    public void deserializesLowercasePropertyNames() {
+    void deserializesLowercasePropertyNames() {
         MapNode node = mapper.readValue("{\"dwidth\":5,\"delevation\":7}", MapNode.class);
 
         assertEquals(5, node.getDWidth());
@@ -48,7 +48,7 @@ public class MapNodeTest {
     }
 
     @Test
-    public void processedMapFixtureRoundTripKeepsNodeElevations() throws IOException {
+    void processedMapFixtureRoundTripKeepsNodeElevations() throws IOException {
         String fixture = loadResource("classpath:json/sample.processed-map.json");
         JavaType type = mapper.getTypeFactory().constructParametricType(ProcessedMap.class, LineString.class);
 

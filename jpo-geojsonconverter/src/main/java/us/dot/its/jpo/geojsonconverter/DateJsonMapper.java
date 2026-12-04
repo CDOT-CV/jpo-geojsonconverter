@@ -8,7 +8,7 @@ import tools.jackson.databind.json.JsonMapper;
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 
 public class DateJsonMapper {
-    final static JsonMapper jsonMapper;
+    static final JsonMapper jsonMapper;
 
     static {
         // Initialize the JsonMapper for general use
