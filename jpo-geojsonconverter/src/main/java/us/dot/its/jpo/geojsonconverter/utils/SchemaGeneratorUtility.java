@@ -22,6 +22,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Duration;
 
 @Slf4j
 public class SchemaGeneratorUtility {
@@ -54,6 +55,17 @@ public class SchemaGeneratorUtility {
                     .without(Option.PUBLIC_NONSTATIC_FIELDS)
                     .with(Option.NONPUBLIC_NONSTATIC_FIELDS_WITH_GETTERS)
                     .without(Option.NONPUBLIC_NONSTATIC_FIELDS_WITHOUT_GETTERS);
+
+            // DateJsonMapper writes Durations as decimal seconds, e.g. 34.325
+            configBuilder.forTypesInGeneral().withCustomDefinitionProvider((javaType, context) -> {
+                if (!Duration.class.equals(javaType.getErasedType())) {
+                    return null;
+                }
+                ObjectNode durationSchema = context.getGeneratorConfig().createObjectNode()
+                        .put(context.getKeyword(SchemaKeyword.TAG_TYPE), context.getKeyword(SchemaKeyword.TAG_TYPE_NUMBER));
+                return new CustomDefinition(durationSchema, CustomDefinition.INLINE_DEFINITION,
+                        CustomDefinition.INCLUDING_ATTRIBUTES);
+            });
 
             SchemaGenerator generator = new SchemaGenerator(configBuilder.build());
 

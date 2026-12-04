@@ -1,15 +1,6 @@
 {
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "$defs" : {
-    "Duration" : {
-      "type" : "object",
-      "properties" : {
-        "seconds" : {
-          "type" : "integer",
-          "format" : "int64"
-        }
-      }
-    },
     "Point-1" : {
       "type" : "object",
       "properties" : {
@@ -63,7 +54,7 @@
           "format" : "date-time"
         },
         "estimatedTimeOfArrivalDurationSeconds" : {
-          "$ref" : "#/$defs/Duration"
+          "type" : "number"
         },
         "inboundApproachID" : {
           "type" : "integer",
@@ -218,7 +209,7 @@
           "$ref" : "#/$defs/ProcessedTransitVehicleOccupancy"
         },
         "transitScheduleSeconds" : {
-          "$ref" : "#/$defs/Duration"
+          "type" : "number"
         },
         "transitStatus" : {
           "$ref" : "#/$defs/ProcessedTransitVehicleStatus"
