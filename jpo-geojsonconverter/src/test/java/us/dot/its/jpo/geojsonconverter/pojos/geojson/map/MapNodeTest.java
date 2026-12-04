@@ -25,7 +25,7 @@ public class MapNodeTest {
 
     @Test
     public void serializesLowercasePropertyNames() {
-        MapNode node = new MapNode();
+        var node = new MapNode();
         node.setDWidth(5);
         node.setDElevation(7);
 
