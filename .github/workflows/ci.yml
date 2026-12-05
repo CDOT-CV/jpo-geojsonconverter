@@ -7,6 +7,25 @@ on:
     branches: [develop, master]
 
 jobs:
+  # Run the same Maven build as the publish workflows, minus GPG signing and the upload, so
+  # publishing failures (javadoc doclint, flatten, sources) show up on the PR instead of at
+  # release time.  This includes the enforcer check that a release version has no SNAPSHOT
+  # dependencies (such as a jpo-ode snapshot), which snapshot versions skip.
+  maven-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+      - name: Verify release build
+        working-directory: jpo-geojsonconverter
+        run: |
+          mvn -P release,package-jar --batch-mode verify -Dgpg.skip -DskipTests
+
   sonar:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -25,12 +44,9 @@ jobs:
       - name: Run Sonar
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          MAVEN_GITHUB_TOKEN_NAME: ${{ vars.MAVEN_GITHUB_TOKEN_NAME }}
-          MAVEN_GITHUB_TOKEN: ${{ secrets.MAVEN_GITHUB_TOKEN }}
-          MAVEN_GITHUB_ORG: ${{ github.repository_owner }}
         run: |
           cd jpo-geojsonconverter
-          mvn -s settings.xml -e clean org.jacoco:jacoco-maven-plugin:prepare-agent package sonar:sonar \
+          mvn -e clean org.jacoco:jacoco-maven-plugin:prepare-agent package sonar:sonar \
             -Dsonar.projectKey=${{ github.repository_owner }}_jpo-geojsonconverter \
             -Dsonar.projectName=jpo-geojsonconverter \
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || github.repository_owner }} \

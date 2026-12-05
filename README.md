@@ -127,6 +127,7 @@ The current version and release history of the JPO GeoJSON Converter: [Release N
 5. [Development Setup](#development-setup)
 6. [Contact Information](#contact-information)
 7. [Contributing](#contributing)
+8. [Maven Central](#maven-central)
 <!--
 #########################################
 ############# Usage Example #############
@@ -896,7 +897,7 @@ amount of data being processed by the software. The GeoJsonConverter software ap
 
 ### Software Prerequisites
 
-The GeoJsonConverter is a micro service that runs as an independent application but serves the sole purpose of converting JSON objects created by the JPO-ODE via Apache Kafka. To support these JSON objects, the GeoJsonConverter application utilizes some classes from the JPO-ODE. These classes are referenced in the GeoJsonConverter by pulling the built `.jar` artifact from GitHub Maven Central. The JPO-ODE is still required to launch Kafka, Zookeeper, the ASN1 decoder and create the required Kafka topics. All other required dependencies will automatically be downloaded and installed as part of the Docker build process.
+The GeoJsonConverter is a micro service that runs as an independent application but serves the sole purpose of converting JSON objects created by the JPO-ODE via Apache Kafka. To support these JSON objects, the GeoJsonConverter application utilizes some classes from the JPO-ODE. These classes are referenced in the GeoJsonConverter by pulling the built `.jar` artifact from Maven Central. The JPO-ODE is still required to launch Kafka, Zookeeper, the ASN1 decoder and create the required Kafka topics. All other required dependencies will automatically be downloaded and installed as part of the Docker build process.
 
 - Docker: <https://docs.docker.com/engine/installation/>
 - Docker-Compose: <https://docs.docker.com/compose/install/>
@@ -975,53 +976,9 @@ docker-compose ps
 
 Verify the jpo-ode, kafka, zookeeper, asn1-decoder and asn1-encoder are running before performing step 3.
 
-#### Step 3 - Generate GitHub Token
+#### Step 3 - Build and run jpo-geojsonconverter application
 
-A GitHub token is required to pull artifacts from GitHub repositories. This is required to obtain the jpo-ode jars and must be done before attempting to build this repository.
-
-1. Log into GitHub.
-2. Navigate to Settings -> Developer settings -> Personal access tokens.
-3. Click "New personal access token (classic)".
-   1. As of now, GitHub does not support `Fine-grained tokens` for obtaining packages.
-4. Provide a name and expiration for the token.
-5. Select the `read:packages` scope.
-6. Click "Generate token" and copy the token.
-7. Copy the token name and token value into your `.env` file.
-8. Create a copy of [settings.xml](jpo-geojsonconverter/settings.xml) and save it to `~/.m2/settings.xml`
-9. Update the variables in your `~/.m2/settings.xml` with the token value and target jpo-ode organization. Here is an example filled in `settings.xml` file:
-
-```XML
-<?xml version="1.0" encoding="UTF-8"?>
-<settings>
-    <activeProfiles>
-        <activeProfile>default</activeProfile>
-    </activeProfiles>
-    <servers>
-        <server>
-            <id>github</id>
-            <username>jpo_geojsonconverter</username>
-            <password>ghp_token-string-value</password>
-        </server>
-    </servers>
-    <profiles>
-        <profile>
-            <id>default</id>
-            <repositories>
-                <repository>
-                    <id>github</id>
-                    <name>GitHub Apache Maven Packages</name>
-                    <url>https://maven.pkg.github.com/usdot-jpo-ode/jpo-ode</url>
-                    <snapshots>
-                        <enabled>false</enabled>
-                    </snapshots>
-                </repository>
-            </repositories>
-        </profile>
-    </profiles>
-</settings>
-```
-
-#### Step 4 - Build and run jpo-geojsonconverter application
+The jpo-ode jars are downloaded from Maven Central, so no GitHub token or Maven `settings.xml` is needed to build.
 
 **Notes:**
 
@@ -1070,13 +1027,6 @@ These variables are required for the image during runtime:
 - The `DOCKER_HOST_IP` environment variable is used to communicate with the bootstrap server that the instance of Kafka is running on.
 - The `GEOMETRY_OUTPUT_MODE` environmental variable is used to enable the Processed Map topology to create Well Known Text formatted messages on the `topic.ProcessedMapWKT` topic. Options are `GEOJSON_ONLY` or `WKT`, if the variable is not set it will default to `GEOJSON_ONLY`.
 -
-
-#### Image Building Environmental Variables
-
-These variables are passed into the Docker image as build arguments and allow for pulling the jpo-ode `.jar` files from GitHub Maven Central.
-
-- The `MAVEN_GITHUB_TOKEN` environment variable is the value of the generated token from xxx used for pulling the jpo-ode java image.
-- The `MAVEN_GITHUB_ORG` environment variable is the name of the GitHub organization to use for the jpo-ode repository.
 
 ### Values
 
@@ -1164,7 +1114,12 @@ The schemas will be generated in `jpo-geojsonconverter/src/main/resources/schema
 
 ### Continuous Integration
 
-- TravisCI: <https://travis-ci.org/usdot-jpo-ode/jpo-ode>
+GitHub Actions workflows in [.github/workflows](.github/workflows):
+
+- `ci.yml`: runs the Sonar analysis with unit tests, and the `maven-verify` job, which runs the Maven Central release build without signing or uploading.
+- `docker.yml`: builds the Docker image on pull requests.
+- `dockerhub.yml`: builds and pushes the `usdotjpoode/geojsonconverter` image, only in the usdot-jpo-ode repository.
+- `maven-publish-release.yml` and `maven-publish-snapshot.yml`: publish the jar to Maven Central.  See [Maven Central](#maven-central).
 
 [Back to top](#toc)
 
@@ -1209,5 +1164,278 @@ Please read our [contributing guide](docs/contributing_guide.md) to learn about 
   - <https://github.com/usdot-jpo-ode/jpo-geojsonconverter>
 - USDOT ITS JPO ODE on Github (public)
   - <https://github.com/usdot-jpo-ode/jpo-ode>
+
+[Back to top](#toc)
+
+<!--
+#########################################
+############# Maven Central #############
+#########################################
+ -->
+
+<a name="maven-central"></a>
+
+## 8. Maven Central
+
+### Use as a Maven Dependency
+
+The `jpo-geojsonconverter` library is deployed to Maven Central.  Each organization that maintains
+this repository publishes under its own groupId.  The badges show the latest version each publisher
+has released and the latest snapshot; a badge shows "not found" until that publisher has published
+one.
+
+| Publisher | groupId | Release | Snapshot |
+|-----------|---------|---------|----------|
+| [USDOT JPO ODE](https://github.com/usdot-jpo-ode/jpo-geojsonconverter) | `io.github.usdot-jpo-ode` | [![Maven Central](https://img.shields.io/maven-central/v/io.github.usdot-jpo-ode/jpo-geojsonconverter?label=release)](https://central.sonatype.com/artifact/io.github.usdot-jpo-ode/jpo-geojsonconverter) | ![Snapshot](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fusdot-jpo-ode%2Fjpo-geojsonconverter%2Fmaven-metadata.xml&label=snapshot) |
+| [CDOT](https://github.com/CDOT-CV/jpo-geojsonconverter) | `io.github.cdot-cv` | [![Maven Central](https://img.shields.io/maven-central/v/io.github.cdot-cv/jpo-geojsonconverter?label=release)](https://central.sonatype.com/artifact/io.github.cdot-cv/jpo-geojsonconverter) | ![Snapshot](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fcdot-cv%2Fjpo-geojsonconverter%2Fmaven-metadata.xml&label=snapshot) |
+| [Neaera Consulting](https://github.com/neaeraconsulting/jpo-geojsonconverter) | `com.neaeraconsulting` | [![Maven Central](https://img.shields.io/maven-central/v/com.neaeraconsulting/jpo-geojsonconverter?label=release)](https://central.sonatype.com/artifact/com.neaeraconsulting/jpo-geojsonconverter) | ![Snapshot](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fcom%2Fneaeraconsulting%2Fjpo-geojsonconverter%2Fmaven-metadata.xml&label=snapshot) |
+
+The example below uses `io.github.usdot-jpo-ode`; substitute the groupId of the publisher you want,
+and replace `VERSION` with a version from its badge.  Add the library to the `dependencies` element
+in the consumer's `pom.xml`:
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>io.github.usdot-jpo-ode</groupId>
+    <artifactId>jpo-geojsonconverter</artifactId>
+    <version>VERSION</version>
+  </dependency>
+</dependencies>
+```
+
+Versions published before the move to Maven Central used the groupId `usdot.jpo.ode` and were
+published to GitHub Packages.  Projects that used them need to update the groupId, and they no
+longer need GitHub Packages credentials.
+
+The library depends on GeoTools (`org.geotools:gt-referencing`), which is published to the OSGeo
+repository rather than Maven Central.  The published pom declares the OSGeo repository, but builds
+that ignore repositories from dependency poms, such as those behind a mirror, need it in the
+consumer's `pom.xml` or the mirror:
+
+```xml
+<repositories>
+  <repository>
+    <id>osgeo</id>
+    <name>OSGeo Release Repository</name>
+    <url>https://repo.osgeo.org/repository/release/</url>
+    <snapshots>
+      <enabled>false</enabled>
+    </snapshots>
+  </repository>
+</repositories>
+```
+
+To consume snapshots, also add the Central Portal snapshot repository, and use the `-SNAPSHOT`
+version shown in the Snapshot badge:
+
+```xml
+<repositories>
+  <repository>
+    <name>Central Portal Snapshots</name>
+    <id>central-portal-snapshots</id>
+    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    <releases>
+      <enabled>false</enabled>
+    </releases>
+    <snapshots>
+      <enabled>true</enabled>
+    </snapshots>
+  </repository>
+</repositories>
+```
+
+Refer to the [Sonatype documentation for Central Portal snapshots](https://central.sonatype.org/publish/publish-portal-snapshots/#consuming-snapshot-releases-for-your-project).
+
+When built from source, the library uses the groupId `io.github.usdot-jpo-ode` regardless of which
+fork the source comes from.  The published pom is flattened: it lists its dependencies with
+resolved versions and doesn't refer to the Spring Boot parent pom.
+
+#### Dependency versions in Spring Boot applications
+
+The library is built with newer Jackson versions and a different Kafka version than the ones Spring
+Boot 4.0 manages.  The jpo-ode libraries need Jackson 3.1, and Jackson 3.1 needs
+`jackson-annotations` 2.21.  A Spring Boot application's dependency management takes precedence
+over the versions in the published pom, so the application has to set Spring Boot's versions to
+match.  Use the `jackson-bom.version`, `jackson-2-bom.version` and `kafka.version` values from
+[jpo-geojsonconverter/pom.xml](jpo-geojsonconverter/pom.xml) for the release you consume.
+
+If the application's parent is `spring-boot-starter-parent`, override the properties:
+
+```xml
+<properties>
+  <jackson-bom.version>3.1.8</jackson-bom.version>
+  <jackson-2-bom.version>2.21.5</jackson-2-bom.version>
+  <kafka.version>3.9.1</kafka.version>
+</properties>
+```
+
+If the application imports `spring-boot-dependencies` instead, import the Jackson BOM before it:
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>tools.jackson</groupId>
+      <artifactId>jackson-bom</artifactId>
+      <version>3.1.8</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+    <!-- spring-boot-dependencies import follows -->
+  </dependencies>
+</dependencyManagement>
+```
+
+### Publishing to Maven Central
+
+The `Publish JAR to the Maven Central Repository` workflows publish the library when a GitHub
+release is published (releases) or pre-released (snapshots).  The checked-in build files are the
+same in every fork; each fork configures publishing through its GitHub settings.
+
+| Workflow | Trigger | Environment | Version | Publishes to |
+|----------|---------|-------------|---------|--------------|
+| `maven-publish-release.yml` | A release is published | `maven-central-release` | Must not end `-SNAPSHOT` | Maven Central (permanent) |
+| `maven-publish-snapshot.yml` | A pre-release is published | `maven-central-snapshot` | Must end `-SNAPSHOT` | Central Portal snapshots |
+
+Both workflows call the reusable `maven-publish.yml` workflow, which has the shared checks and
+publish steps.
+
+The release event runs the workflow from the tagged commit, so tag a commit that contains the
+current workflow files.  Set the version in
+[jpo-geojsonconverter/pom.xml](jpo-geojsonconverter/pom.xml) before tagging: remove `-SNAPSHOT` for
+a release and keep it for a snapshot.  A release can't depend on snapshots, so for a release,
+`jpoode.version` must also be a released version of the jpo-ode; the release workflow fails
+otherwise.
+
+Before publishing, both workflows check that the tag matches the version.  The tag must be the
+version, optionally after a prefix that doesn't end in a digit or `.`, such as
+`jpo-geojsonconverter-` or `v`.  For version `4.1.0`, the tags `4.1.0`, `v4.1.0` and
+`jpo-geojsonconverter-4.1.0` all match; `jpo-geojsonconverter-14.1.0` does not.
+
+In a fork, include a name for the fork in the prefix, such as `cdot-` in `cdot-4.1.0`.  Forks trade
+changes with each other, and fetching from another fork brings its tags along.  On Maven Central the
+groupId keeps each fork's versions apart, but a tag has only its name, so two forks that both tag
+`jpo-geojsonconverter-4.1.0` would clash.
+
+A pre-release tag must end with `-SNAPSHOT` or a numbered `-SNAPSHOT<n>`.  Without the suffix, the
+pre-release would use up the tag the release needs, such as `jpo-geojsonconverter-4.1.0`, since a
+tag can't be reused.  Because a snapshot version can be republished but a tag can't, number
+successive snapshot tags: `jpo-geojsonconverter-4.1.0-SNAPSHOT1`,
+`jpo-geojsonconverter-4.1.0-SNAPSHOT2`, and so on.  Each one publishes version `4.1.0-SNAPSHOT`,
+replacing the previous snapshot.
+
+Git tags and Maven versions are separate.  The tag's prefix and snapshot number exist only in Git
+and GitHub, and never appear in the published Maven version:
+
+| Git tag | Published Maven version | Version consumers depend on |
+|---------|-------------------------|-----------------------------|
+| `jpo-geojsonconverter-4.1.0-SNAPSHOT1` | `4.1.0-SNAPSHOT` | `4.1.0-SNAPSHOT` |
+| `jpo-geojsonconverter-4.1.0-SNAPSHOT2` | `4.1.0-SNAPSHOT` (replaces the one above) | `4.1.0-SNAPSHOT` |
+| `jpo-geojsonconverter-4.1.0` | `4.1.0` | `4.1.0` |
+
+Consumers can't ask for `SNAPSHOT1` or `SNAPSHOT2`: a dependency on `4.1.0-SNAPSHOT` gets whichever
+snapshot was published most recently.  To find which commit that is, look at the latest pre-release
+on GitHub.  The tag prefix doesn't set the groupId either; the groupId comes from the publishing
+repository (see [Variables and Secrets](#variables-and-secrets)).
+
+Don't promote a pre-release to a release.  Its tag points at a commit whose version still ends in
+`-SNAPSHOT`, which the release workflow rejects.  To release, update the version number to remove
+`-SNAPSHOT`, tag that commit, and publish a new release from the new tag.
+
+GitHub releases and their tags also trigger the other release workflows, such as the DockerHub
+image build, which only runs in the usdot-jpo-ode repository.
+
+#### Version Numbers
+
+A version such as `4.1.0-alpha1-SNAPSHOT` has three parts:
+
+* `4.1.0` is the version of the next quarterly release.
+* `-alpha1` marks an alpha or beta release: one published before the quarterly release, for
+  others to try.  An alpha is early: its features are still changing, and it is tested by the team
+  that wrote it.  A beta is nearly done: its features are complete, and it is tested by outside
+  users.  The number counts the alpha or beta releases: `-alpha1`, `-alpha2`, and so on.
+* `-SNAPSHOT` marks a snapshot, which can be published again and again, each time replacing the
+  last.  A version without `-SNAPSHOT` is permanent and can be published only once.
+
+An alpha or beta version can be a snapshot or permanent.  A snapshot suits active development: the
+latest code can be published without changing the version.  A permanent alpha or beta release suits
+sharing: everyone who uses it gets the same code.
+
+The version moves through these steps:
+
+1. During development, use a snapshot of the next alpha release, such as `4.1.0-alpha1-SNAPSHOT`.
+   Publish it as often as needed.
+2. When the code is ready to share, remove `-SNAPSHOT` and publish `4.1.0-alpha1`.
+3. Then raise the number for the next alpha release, to `4.1.0-alpha2-SNAPSHOT`, since
+   `4.1.0-alpha1` can't be published again.
+4. For the quarterly release, remove the qualifier and publish `4.1.0`.  To test before the
+   quarterly release, you can first publish `4.1.0-SNAPSHOT`.
+5. After the quarterly release, start the next version at `4.2.0-alpha1-SNAPSHOT`.
+
+GitHub's "Set as a pre-release" option is used only for snapshots: publishing a GitHub pre-release
+always publishes a snapshot.  Alpha, beta, and quarterly releases are published as GitHub releases:
+
+| Version | Kind | Publish on GitHub as | Git tag |
+|---------|------|----------------------|---------|
+| `4.1.0-alpha1-SNAPSHOT` | Snapshot of an alpha release | Pre-release | `jpo-geojsonconverter-4.1.0-alpha1-SNAPSHOT1` |
+| `4.1.0-alpha1` | Alpha release | Release | `jpo-geojsonconverter-4.1.0-alpha1` |
+| `4.1.0-SNAPSHOT` | Snapshot of the quarterly release | Pre-release | `jpo-geojsonconverter-4.1.0-SNAPSHOT1` |
+| `4.1.0` | Quarterly release | Release | `jpo-geojsonconverter-4.1.0` |
+
+<a name="variables-and-secrets"></a>
+
+#### Variables and Secrets
+
+Variables and secrets are set under **Settings > Secrets and variables > Actions**, except the
+publishing credentials, which go in the deployment environments (see below):
+
+| Name | Kind | Where | Purpose |
+|------|------|-------|---------|
+| `MAVEN_CENTRAL_PUBLISH` | Variable | Repository | Set to `true` to enable publishing.  The workflows are skipped in forks that don't set it. |
+| `MAVEN_GROUP_ID` | Variable | Repository | Optional.  Overrides the groupId, which otherwise defaults to `io.github.<owner>` (lowercase). |
+| `CENTRAL_TOKEN_USERNAME` | Secret | Both environments | Central Portal user token username. |
+| `CENTRAL_TOKEN_PASSWORD` | Secret | Both environments | Central Portal user token password. |
+| `GPG_SIGNING_KEY` | Secret | Both environments | ASCII-armored private key used to sign the artifacts. |
+| `GPG_SIGNING_KEY_PASSWORD` | Secret | Both environments | Passphrase for the signing key. |
+
+`MAVEN_CENTRAL_PUBLISH` must be a repository (or organization) variable: it is checked in the
+job's `if:` condition, which GitHub evaluates before the environment is loaded.  `MAVEN_GROUP_ID`
+is the same for both environments, so it is kept at the repository level as well.
+
+The four secrets must be environment secrets.  The publish job doesn't receive repository or
+organization secrets, so it can only read the secrets after any required reviewers approve it.
+
+The groupId's namespace must be verified for the publishing account in the
+[Central Portal](https://central.sonatype.com/), and snapshots must be enabled for the namespace
+there before the snapshot workflow can publish.  The public key of the signing key must be on a
+public keyserver, such as `keyserver.ubuntu.com`, so that Maven Central can verify the signatures.
+An organization that already publishes the jpo-ode can reuse its namespace, Central Portal token
+and signing key.
+
+#### Release Approvals
+
+Each workflow runs in a GitHub deployment environment, configured per repository under
+**Settings > Environments**.
+
+* **`maven-central-release`**: add **Required reviewers**.  The release job waits at "Waiting for
+  review" until a reviewer approves it, and has no access to the publishing secrets until then.
+  Rejecting it publishes nothing.  Turn on **Prevent self-review** to require someone other than
+  the person who published the GitHub release to approve it.
+* **`maven-central-snapshot`**: reviewers can be added if a fork wants them, or the reviewer list
+  can be left empty to not require reviewers.
+
+Approval is the only manual step: the `release` profile sets `autoPublish` in the
+`central-publishing-maven-plugin`, so once approved, the artifacts are published to Maven Central
+without a separate **Publish** step in the Central Portal.
+
+**Releases on Maven Central are permanent and can't be changed or deleted; snapshots are
+overwritten by later snapshots and cleaned up by Sonatype after 90 days.**
+
+The plugin also sets `waitUntil` to `published` and `waitMaxTime` to one hour, so the workflow
+fails if publishing fails or takes longer than that.
+
+The `maven-verify` job in the `ci` workflow runs the same build as the publish workflows, without
+signing or uploading, so that problems such as javadoc errors show up on pull requests.
 
 [Back to top](#toc)

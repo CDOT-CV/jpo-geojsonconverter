@@ -39,7 +39,7 @@ import java.util.Set;
  *      <li>RTCMheader</li>
  *  </ul>
  *  and are not included in this class, see the validation messages which
- *  indicate if present.</p>
+ *  indicate if present.
  */
 @Data
 @Generated
