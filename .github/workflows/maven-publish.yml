@@ -1,0 +1,166 @@
+# Shared steps for publishing the jar to Maven Central.  Called by maven-publish-release.yml for
+# releases and by maven-publish-snapshot.yml for snapshots, which have the triggers and the
+# MAVEN_CENTRAL_PUBLISH check
+name: Publish JAR to the Maven Central Repository (shared)
+on:
+  workflow_call:
+    inputs:
+      snapshot:
+        description: Publish a snapshot to the Central Portal snapshot repository instead of a release
+        type: boolean
+        required: true
+
+jobs:
+  publish:
+    # Waits for approval if the environment requires reviewers.  Snapshots use a separate
+    # environment from releases so they can publish without approval or with a different
+    # approval list.  The environment's secrets are available to this job directly
+    environment: ${{ inputs.snapshot && 'maven-central-snapshot' || 'maven-central-release' }}
+    # Snapshot runs all publish the same -SNAPSHOT version, so run them one at a time in the
+    # order they start, and their uploads can't mix.  GitHub keeps only the newest waiting run in
+    # a group, which is fine for snapshots.  Each release gets its own group so none is cancelled
+    concurrency:
+      group: maven-central-${{ inputs.snapshot && 'snapshot' || github.event.release.tag_name }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jpo-geojsonconverter
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Resolve publish coordinates
+        id: coords
+        # groupId defaults to io.github.<owner> (lowercased); set the MAVEN_GROUP_ID repository variable to override
+        env:
+          MAVEN_GROUP_ID: ${{ vars.MAVEN_GROUP_ID }}
+        run: |
+          group_id="${MAVEN_GROUP_ID:-io.github.${GITHUB_REPOSITORY_OWNER,,}}"
+          echo "Publishing with groupId ${group_id} from ${GITHUB_REPOSITORY}"
+          echo "group_id=${group_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Maven Central Repository
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+          server-id: central
+          server-username-env-var: MAVEN_USERNAME
+          server-password-env-var: MAVEN_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_SIGNING_KEY }}
+          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
+
+      - name: Get Maven version
+        id: get_version
+        run: |
+          version=$(mvn help:evaluate --batch-mode -Dexpression=project.version -q -DforceStdout)
+          echo "Version is ${version}"
+          echo "VERSION=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify Release Version
+        if: ${{ !inputs.snapshot && endsWith(steps.get_version.outputs.VERSION, '-SNAPSHOT') }}
+        env:
+          VERSION: ${{ steps.get_version.outputs.VERSION }}
+        run: |
+          echo "::error::Version '$VERSION' must not end with -SNAPSHOT for a release"
+          exit 1
+
+      # Fail the build if the version is not already a SNAPSHOT version
+      - name: Verify Snapshot Version
+        if: ${{ inputs.snapshot && !endsWith(steps.get_version.outputs.VERSION, '-SNAPSHOT') }}
+        env:
+          VERSION: ${{ steps.get_version.outputs.VERSION }}
+        run: |
+          echo "::error::Version '$VERSION' does not end with -SNAPSHOT"
+          exit 1
+
+      # Verify the release tag is the version, optionally after a prefix such as
+      # 'jpo-geojsonconverter-' or 'v'.  The prefix can't end in a digit or '.', so tag
+      # 'jpo-geojsonconverter-14.1.0' doesn't match version '4.1.0'.
+      - name: Verify Tag Matches Version
+        if: ${{ !inputs.snapshot }}
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ steps.get_version.outputs.VERSION }}
+        run: |
+          prefix="${TAG%"$VERSION"}"
+          if [ "$prefix" = "$TAG" ]; then
+            echo "::error::Release tag '$TAG' does not end with version '$VERSION'"
+            exit 1
+          fi
+          case "$prefix" in
+            "" | *[!0-9.]) ;;
+            *)
+              echo "::error::Release tag '$TAG' does not match version '$VERSION'" \
+                "(the version must follow a non-numeric prefix such as 'jpo-geojsonconverter-' or 'v')"
+              exit 1
+              ;;
+          esac
+
+      # Verify the pre-release tag is the version, optionally after a prefix such as
+      # 'jpo-geojsonconverter-' or 'v', and ends with -SNAPSHOT or a numbered -SNAPSHOT<n>.  Tags
+      # can't be reused but snapshots can be republished, so 'jpo-geojsonconverter-4.1.0-SNAPSHOT1',
+      # 'jpo-geojsonconverter-4.1.0-SNAPSHOT2', ... all publish version '4.1.0-SNAPSHOT'.  The suffix
+      # is required so that 'jpo-geojsonconverter-4.1.0' stays free for the release.  The prefix
+      # can't end in a digit or '.', so tag 'jpo-geojsonconverter-14.1.0-SNAPSHOT1' doesn't match
+      # version '4.1.0-SNAPSHOT'.
+      - name: Verify Snapshot Tag Matches Version
+        if: ${{ inputs.snapshot }}
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ steps.get_version.outputs.VERSION }}
+        run: |
+          version="${VERSION%-SNAPSHOT}"
+          if [[ "$TAG" =~ ^(.*)-SNAPSHOT[0-9]*$ ]]; then
+            tag="${BASH_REMATCH[1]}"
+          else
+            echo "::error::Pre-release tag '$TAG' must end with -SNAPSHOT or -SNAPSHOT<n>," \
+              "such as '${version}-SNAPSHOT1', so the tag without it stays free for the release"
+            exit 1
+          fi
+          prefix="${tag%"$version"}"
+          if [ "$prefix" = "$tag" ]; then
+            echo "::error::Pre-release tag '$TAG' does not match version '$VERSION'"
+            exit 1
+          fi
+          case "$prefix" in
+            "" | *[!0-9.]) ;;
+            *)
+              echo "::error::Pre-release tag '$TAG' does not match version '$VERSION'" \
+                "(the version must follow a non-numeric prefix such as 'jpo-geojsonconverter-' or 'v')"
+              exit 1
+              ;;
+          esac
+
+      # central-publishing-maven-plugin uploads the signed jar, sources, javadoc and flattened pom
+      # as one bundle that Central validates and publishes all or nothing.  A failure (javadoc,
+      # signing) uploads nothing, so the release can be re-run with the same version.  Tests are
+      # skipped here because the ci workflow runs them.  The package-jar profile publishes a plain
+      # jar rather than a Spring Boot executable jar.
+      - name: Publish package
+        run: |
+          mvn -P release,package-jar --batch-mode deploy -DskipTests \
+            -Dmaven.repository.credentialScope=id \
+            -Dpublish.groupId="$PUBLISH_GROUP_ID" \
+            -Dpublish.githubRepository="$GITHUB_REPOSITORY"
+        env:
+          PUBLISH_GROUP_ID: ${{ steps.coords.outputs.group_id }}
+          MAVEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_SIGNING_KEY_PASSWORD }}
+
+      # central-publishing-maven-plugin stages the signed bundle (jars, flattened pom, .asc
+      # signatures) under target/central-* directories.  The flattened pom is also kept for a run
+      # that fails before anything is staged.
+      - name: Upload build artifacts for debugging
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maven-central-${{ inputs.snapshot && 'snapshot' || 'release' }}-artifacts
+          path: |
+            jpo-geojsonconverter/target/central-*/
+            jpo-geojsonconverter/.flattened-pom.xml
+          # upload-artifact leaves out hidden files such as .flattened-pom.xml unless this is set
+          include-hidden-files: true
+          retention-days: 7
