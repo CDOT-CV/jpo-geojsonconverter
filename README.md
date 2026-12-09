@@ -1177,6 +1177,11 @@ Please read our [contributing guide](docs/contributing_guide.md) to learn about 
 
 ## 8. Maven Central
 
+The library is published to Maven Central the same way as the jpo-ode libraries, with the same
+workflows, version scheme and GitHub settings.  The jpo-ode README's
+[Maven Central](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#maven-central) section
+describes them; this section covers what is specific to jpo-geojsonconverter.
+
 ### Use as a Maven Dependency
 
 The `jpo-geojsonconverter` library is deployed to Maven Central.  Each organization that maintains
@@ -1226,26 +1231,10 @@ consumer's `pom.xml` or the mirror:
 </repositories>
 ```
 
-To consume snapshots, also add the Central Portal snapshot repository, and use the `-SNAPSHOT`
-version shown in the Snapshot badge:
-
-```xml
-<repositories>
-  <repository>
-    <name>Central Portal Snapshots</name>
-    <id>central-portal-snapshots</id>
-    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
-    <releases>
-      <enabled>false</enabled>
-    </releases>
-    <snapshots>
-      <enabled>true</enabled>
-    </snapshots>
-  </repository>
-</repositories>
-```
-
-Refer to the [Sonatype documentation for Central Portal snapshots](https://central.sonatype.org/publish/publish-portal-snapshots/#consuming-snapshot-releases-for-your-project).
+To consume snapshots, also add the Central Portal snapshot repository, as shown in the jpo-ode
+README's
+[Use as a Maven Dependency](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#use-as-a-maven-dependency),
+and use the `-SNAPSHOT` version shown in the Snapshot badge.
 
 When built from source, the library uses the groupId `io.github.usdot-jpo-ode` regardless of which
 fork the source comes from.  The published pom is flattened: it lists its dependencies with
@@ -1253,189 +1242,66 @@ resolved versions and doesn't refer to the Spring Boot parent pom.
 
 #### Dependency versions in Spring Boot applications
 
-The library is built with newer Jackson versions and a different Kafka version than the ones Spring
-Boot 4.0 manages.  The jpo-ode libraries need Jackson 3.1, and Jackson 3.1 needs
-`jackson-annotations` 2.21.  A Spring Boot application's dependency management takes precedence
-over the versions in the published pom, so the application has to set Spring Boot's versions to
-match.  Use the `jackson-bom.version`, `jackson-2-bom.version` and `kafka.version` values from
+The library is built with Kafka 3.9, but Spring Boot 4.1 manages Kafka 4.2.  A Spring Boot
+application's dependency management takes precedence over the versions in the published pom, so
+the application has to set its Kafka version to match.  Use the `kafka.streams.version` value from
 [jpo-geojsonconverter/pom.xml](jpo-geojsonconverter/pom.xml) for the release you consume.
 
-If the application's parent is `spring-boot-starter-parent`, override the properties:
+If the application's parent is `spring-boot-starter-parent`, override the property:
 
 ```xml
 <properties>
-  <jackson-bom.version>3.1.8</jackson-bom.version>
-  <jackson-2-bom.version>2.21.5</jackson-2-bom.version>
-  <kafka.version>3.9.1</kafka.version>
+  <kafka.version>3.9.2</kafka.version>
 </properties>
 ```
 
-If the application imports `spring-boot-dependencies` instead, import the Jackson BOM before it:
+If the application imports `spring-boot-dependencies` instead, declare the Kafka versions in its
+own `dependencyManagement`, which takes precedence over imported BOMs:
 
 ```xml
 <dependencyManagement>
   <dependencies>
     <dependency>
-      <groupId>tools.jackson</groupId>
-      <artifactId>jackson-bom</artifactId>
-      <version>3.1.8</version>
-      <type>pom</type>
-      <scope>import</scope>
+      <groupId>org.apache.kafka</groupId>
+      <artifactId>kafka-clients</artifactId>
+      <version>3.9.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.kafka</groupId>
+      <artifactId>kafka-streams</artifactId>
+      <version>3.9.2</version>
     </dependency>
     <!-- spring-boot-dependencies import follows -->
   </dependencies>
 </dependencyManagement>
 ```
 
+Spring Boot 4.1 already manages the Jackson versions that the library and the jpo-ode libraries
+need.  An application on Spring Boot 4.0 has to raise its Jackson versions, as described in the
+jpo-ode README's
+[Jackson versions in Spring Boot applications](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#jackson-versions-in-spring-boot-applications).
+
 ### Publishing to Maven Central
 
-The `Publish JAR to the Maven Central Repository` workflows publish the library when a GitHub
-release is published (releases) or pre-released (snapshots).  The checked-in build files are the
-same in every fork; each fork configures publishing through its GitHub settings.
+The `Publish JAR to the Maven Central Repository` workflows work the same way as the jpo-ode's.
+The jpo-ode README's
+[Publishing to Maven Central](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#publishing-to-maven-central)
+describes the workflows and tags, and its subsections cover
+[version numbers](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#version-numbers),
+[variables and secrets](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#variables-and-secrets)
+and
+[release approvals](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#release-approvals).
+The differences in this repository are:
 
-| Workflow | Trigger | Environment | Version | Publishes to |
-|----------|---------|-------------|---------|--------------|
-| `maven-publish-release.yml` | A release is published | `maven-central-release` | Must not end `-SNAPSHOT` | Maven Central (permanent) |
-| `maven-publish-snapshot.yml` | A pre-release is published | `maven-central-snapshot` | Must end `-SNAPSHOT` | Central Portal snapshots |
-
-Both workflows call the reusable `maven-publish.yml` workflow, which has the shared checks and
-publish steps.
-
-The release event runs the workflow from the tagged commit, so tag a commit that contains the
-current workflow files.  Set the version in
-[jpo-geojsonconverter/pom.xml](jpo-geojsonconverter/pom.xml) before tagging: remove `-SNAPSHOT` for
-a release and keep it for a snapshot.  A release can't depend on snapshots, so for a release,
-`jpoode.version` must also be a released version of the jpo-ode; the release workflow fails
-otherwise.
-
-Before publishing, both workflows check that the tag matches the version.  The tag must be the
-version, optionally after a prefix that doesn't end in a digit or `.`, such as
-`jpo-geojsonconverter-` or `v`.  For version `4.1.0`, the tags `4.1.0`, `v4.1.0` and
-`jpo-geojsonconverter-4.1.0` all match; `jpo-geojsonconverter-14.1.0` does not.
-
-In a fork, include a name for the fork in the prefix, such as `cdot-` in `cdot-4.1.0`.  Forks trade
-changes with each other, and fetching from another fork brings its tags along.  On Maven Central the
-groupId keeps each fork's versions apart, but a tag has only its name, so two forks that both tag
-`jpo-geojsonconverter-4.1.0` would clash.
-
-A pre-release tag must end with `-SNAPSHOT` or a numbered `-SNAPSHOT<n>`.  Without the suffix, the
-pre-release would use up the tag the release needs, such as `jpo-geojsonconverter-4.1.0`, since a
-tag can't be reused.  Because a snapshot version can be republished but a tag can't, number
-successive snapshot tags: `jpo-geojsonconverter-4.1.0-SNAPSHOT1`,
-`jpo-geojsonconverter-4.1.0-SNAPSHOT2`, and so on.  Each one publishes version `4.1.0-SNAPSHOT`,
-replacing the previous snapshot.
-
-Git tags and Maven versions are separate.  The tag's prefix and snapshot number exist only in Git
-and GitHub, and never appear in the published Maven version:
-
-| Git tag | Published Maven version | Version consumers depend on |
-|---------|-------------------------|-----------------------------|
-| `jpo-geojsonconverter-4.1.0-SNAPSHOT1` | `4.1.0-SNAPSHOT` | `4.1.0-SNAPSHOT` |
-| `jpo-geojsonconverter-4.1.0-SNAPSHOT2` | `4.1.0-SNAPSHOT` (replaces the one above) | `4.1.0-SNAPSHOT` |
-| `jpo-geojsonconverter-4.1.0` | `4.1.0` | `4.1.0` |
-
-Consumers can't ask for `SNAPSHOT1` or `SNAPSHOT2`: a dependency on `4.1.0-SNAPSHOT` gets whichever
-snapshot was published most recently.  To find which commit that is, look at the latest pre-release
-on GitHub.  The tag prefix doesn't set the groupId either; the groupId comes from the publishing
-repository (see [Variables and Secrets](#variables-and-secrets)).
-
-Don't promote a pre-release to a release.  Its tag points at a commit whose version still ends in
-`-SNAPSHOT`, which the release workflow rejects.  To release, update the version number to remove
-`-SNAPSHOT`, tag that commit, and publish a new release from the new tag.
-
-GitHub releases and their tags also trigger the other release workflows, such as the DockerHub
-image build, which only runs in the usdot-jpo-ode repository.
-
-#### Version Numbers
-
-A version such as `4.1.0-alpha1-SNAPSHOT` has three parts:
-
-* `4.1.0` is the version of the next quarterly release.
-* `-alpha1` marks an alpha or beta release: one published before the quarterly release, for
-  others to try.  An alpha is early: its features are still changing, and it is tested by the team
-  that wrote it.  A beta is nearly done: its features are complete, and it is tested by outside
-  users.  The number counts the alpha or beta releases: `-alpha1`, `-alpha2`, and so on.
-* `-SNAPSHOT` marks a snapshot, which can be published again and again, each time replacing the
-  last.  A version without `-SNAPSHOT` is permanent and can be published only once.
-
-An alpha or beta version can be a snapshot or permanent.  A snapshot suits active development: the
-latest code can be published without changing the version.  A permanent alpha or beta release suits
-sharing: everyone who uses it gets the same code.
-
-The version moves through these steps:
-
-1. During development, use a snapshot of the next alpha release, such as `4.1.0-alpha1-SNAPSHOT`.
-   Publish it as often as needed.
-2. When the code is ready to share, remove `-SNAPSHOT` and publish `4.1.0-alpha1`.
-3. Then raise the number for the next alpha release, to `4.1.0-alpha2-SNAPSHOT`, since
-   `4.1.0-alpha1` can't be published again.
-4. For the quarterly release, remove the qualifier and publish `4.1.0`.  To test before the
-   quarterly release, you can first publish `4.1.0-SNAPSHOT`.
-5. After the quarterly release, start the next version at `4.2.0-alpha1-SNAPSHOT`.
-
-GitHub's "Set as a pre-release" option is used only for snapshots: publishing a GitHub pre-release
-always publishes a snapshot.  Alpha, beta, and quarterly releases are published as GitHub releases:
-
-| Version | Kind | Publish on GitHub as | Git tag |
-|---------|------|----------------------|---------|
-| `4.1.0-alpha1-SNAPSHOT` | Snapshot of an alpha release | Pre-release | `jpo-geojsonconverter-4.1.0-alpha1-SNAPSHOT1` |
-| `4.1.0-alpha1` | Alpha release | Release | `jpo-geojsonconverter-4.1.0-alpha1` |
-| `4.1.0-SNAPSHOT` | Snapshot of the quarterly release | Pre-release | `jpo-geojsonconverter-4.1.0-SNAPSHOT1` |
-| `4.1.0` | Quarterly release | Release | `jpo-geojsonconverter-4.1.0` |
-
-<a name="variables-and-secrets"></a>
-
-#### Variables and Secrets
-
-Variables and secrets are set under **Settings > Secrets and variables > Actions**, except the
-publishing credentials, which go in the deployment environments (see below):
-
-| Name | Kind | Where | Purpose |
-|------|------|-------|---------|
-| `MAVEN_CENTRAL_PUBLISH` | Variable | Repository | Set to `true` to enable publishing.  The workflows are skipped in forks that don't set it. |
-| `MAVEN_GROUP_ID` | Variable | Repository | Optional.  Overrides the groupId, which otherwise defaults to `io.github.<owner>` (lowercase). |
-| `CENTRAL_TOKEN_USERNAME` | Secret | Both environments | Central Portal user token username. |
-| `CENTRAL_TOKEN_PASSWORD` | Secret | Both environments | Central Portal user token password. |
-| `GPG_SIGNING_KEY` | Secret | Both environments | ASCII-armored private key used to sign the artifacts. |
-| `GPG_SIGNING_KEY_PASSWORD` | Secret | Both environments | Passphrase for the signing key. |
-
-`MAVEN_CENTRAL_PUBLISH` must be a repository (or organization) variable: it is checked in the
-job's `if:` condition, which GitHub evaluates before the environment is loaded.  `MAVEN_GROUP_ID`
-is the same for both environments, so it is kept at the repository level as well.
-
-The four secrets must be environment secrets.  The publish job doesn't receive repository or
-organization secrets, so it can only read the secrets after any required reviewers approve it.
-
-The groupId's namespace must be verified for the publishing account in the
-[Central Portal](https://central.sonatype.com/), and snapshots must be enabled for the namespace
-there before the snapshot workflow can publish.  The public key of the signing key must be on a
-public keyserver, such as `keyserver.ubuntu.com`, so that Maven Central can verify the signatures.
-An organization that already publishes the jpo-ode can reuse its namespace, Central Portal token
-and signing key.
-
-#### Release Approvals
-
-Each workflow runs in a GitHub deployment environment, configured per repository under
-**Settings > Environments**.
-
-* **`maven-central-release`**: add **Required reviewers**.  The release job waits at "Waiting for
-  review" until a reviewer approves it, and has no access to the publishing secrets until then.
-  Rejecting it publishes nothing.  Turn on **Prevent self-review** to require someone other than
-  the person who published the GitHub release to approve it.
-* **`maven-central-snapshot`**: reviewers can be added if a fork wants them, or the reviewer list
-  can be left empty to not require reviewers.
-
-Approval is the only manual step: the `release` profile sets `autoPublish` in the
-`central-publishing-maven-plugin`, so once approved, the artifacts are published to Maven Central
-without a separate **Publish** step in the Central Portal.
-
-**Releases on Maven Central are permanent and can't be changed or deleted; snapshots are
-overwritten by later snapshots and cleaned up by Sonatype after 90 days.**
-
-The plugin also sets `waitUntil` to `published` and `waitMaxTime` to one hour, so the workflow
-fails if publishing fails or takes longer than that.
-
-The `maven-verify` job in the `ci` workflow runs the same build as the publish workflows, without
-signing or uploading, so that problems such as javadoc errors show up on pull requests.
+* The version is set in one place, [jpo-geojsonconverter/pom.xml](jpo-geojsonconverter/pom.xml).
+  For a release, `jpoode.version` must also be a released version of the jpo-ode; the release
+  workflow fails otherwise.
+* Tags use the `jpo-geojsonconverter-` prefix, such as `jpo-geojsonconverter-4.1.0` for a release
+  and `jpo-geojsonconverter-4.1.0-SNAPSHOT1` for a snapshot.  A fork uses a name for the fork as the
+  prefix instead, such as `cdot-4.1.0`.
+* The `maven-central-release` and `maven-central-snapshot` environments and their secrets belong to
+  each repository, so they have to be set up in this repository as well as in the jpo-ode, along
+  with the `MAVEN_CENTRAL_PUBLISH` variable.  An organization that already publishes the jpo-ode
+  can reuse its namespace, Central Portal token and signing key.
 
 [Back to top](#toc)
