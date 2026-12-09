@@ -1303,5 +1303,10 @@ The differences in this repository are:
   each repository, so they have to be set up in this repository as well as in the jpo-ode, along
   with the `MAVEN_CENTRAL_PUBLISH` variable.  An organization that already publishes the jpo-ode
   can reuse its namespace, Central Portal token and signing key.
+* Store the four publishing secrets only in the environments, not as repository or organization
+  secrets.  The callers pass all secrets to the publish job with `secrets: inherit`, which is how
+  the job receives the environment's secrets, but it also means a repository or organization secret
+  is used when the environment doesn't define one.  Repository and organization secrets can also be
+  read by other workflows without approval.
 
 [Back to top](#toc)
