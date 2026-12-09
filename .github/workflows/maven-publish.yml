@@ -99,7 +99,7 @@ jobs:
               ;;
           esac
 
-      # Verify the pre-release tag is the version, optionally after a prefix such as
+      # Verify a snapshot tag is the version, optionally after a prefix such as
       # 'jpo-geojsonconverter-' or 'v', and ends with -SNAPSHOT or a numbered -SNAPSHOT<n>.  Tags
       # can't be reused but snapshots can be republished, so 'jpo-geojsonconverter-4.1.0-SNAPSHOT1',
       # 'jpo-geojsonconverter-4.1.0-SNAPSHOT2', ... all publish version '4.1.0-SNAPSHOT'.  The suffix
