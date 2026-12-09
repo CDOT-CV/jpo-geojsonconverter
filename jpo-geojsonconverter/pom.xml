@@ -79,6 +79,11 @@
              "Maven Central" in the README -->
         <publish.groupId>io.github.usdot-jpo-ode</publish.groupId>
         <publish.githubRepository>usdot-jpo-ode/jpo-geojsonconverter</publish.githubRepository>
+        <!-- The jpo-ode libraries to build against.  Edit these to use another publisher's jpo-ode
+             or a snapshot (which also needs the Central Portal snapshot repository), or override
+             them for one build, such as with -Djpoode.version=7.0.0-SNAPSHOT.  The publish
+             workflows don't override them, so a published release depends on the values here -->
+        <jpoode.group.id>io.github.cdot-cv</jpoode.group.id>
         <jpoode.version>7.0.0-alpha3</jpoode.version>
         <sonar.organization>usdot-jpo-ode</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
@@ -189,7 +194,7 @@
         <!-- JPO-ODE Module Dependencies -->
         <!-- NOTE: These are pulled from Maven Central -->
         <dependency>
-            <groupId>io.github.cdot-cv</groupId>
+            <groupId>${jpoode.group.id}</groupId>
             <artifactId>jpo-ode-core</artifactId>
             <version>${jpoode.version}</version>
             <exclusions>
@@ -201,7 +206,7 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>io.github.cdot-cv</groupId>
+            <groupId>${jpoode.group.id}</groupId>
             <artifactId>jpo-ode-plugins</artifactId>
             <version>${jpoode.version}</version>
         </dependency>
