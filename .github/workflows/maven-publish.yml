@@ -15,12 +15,12 @@ jobs:
     # Waits for approval if the environment requires reviewers.  Snapshots use a separate
     # environment from releases so they can publish without approval or with a different
     # approval list.  The environment's secrets are available to this job directly
-    environment: ${{ inputs.snapshot && 'maven-central-snapshot' || 'maven-central-release' }}
+    environment: ${{ case(inputs.snapshot, 'maven-central-snapshot', 'maven-central-release') }}
     # Snapshot runs all publish the same -SNAPSHOT version, so run them one at a time in the
     # order they start, and their uploads can't mix.  GitHub keeps only the newest waiting run in
     # a group, which is fine for snapshots.  Each release gets its own group so none is cancelled
     concurrency:
-      group: maven-central-${{ inputs.snapshot && 'snapshot' || github.event.release.tag_name }}
+      group: maven-central-${{ case(inputs.snapshot, 'snapshot', github.event.release.tag_name) }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     defaults:
@@ -35,12 +35,13 @@ jobs:
         env:
           MAVEN_GROUP_ID: ${{ vars.MAVEN_GROUP_ID }}
         run: |
-          group_id="${MAVEN_GROUP_ID:-io.github.${GITHUB_REPOSITORY_OWNER,,}}"
+          owner=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          group_id="${MAVEN_GROUP_ID:-io.github.$owner}"
           echo "Publishing with groupId ${group_id} from ${GITHUB_REPOSITORY}"
           echo "group_id=${group_id}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Maven Central Repository
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6.2.0
         with:
           java-version: '21'
           distribution: 'temurin'
@@ -157,7 +158,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: maven-central-${{ inputs.snapshot && 'snapshot' || 'release' }}-artifacts
+          name: maven-central-${{ case(inputs.snapshot, 'snapshot', 'release') }}-artifacts
           path: |
             jpo-geojsonconverter/target/central-*/
             jpo-geojsonconverter/.flattened-pom.xml
