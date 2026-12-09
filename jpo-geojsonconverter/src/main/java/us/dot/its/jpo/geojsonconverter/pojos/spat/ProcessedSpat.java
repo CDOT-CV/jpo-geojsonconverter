@@ -64,7 +64,7 @@ import us.dot.its.jpo.geojsonconverter.pojos.common.ProcessedIntersectionReferen
 @Generated
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonInclude(value = JsonInclude.Include.NON_NULL, content = JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Slf4j
 public class ProcessedSpat {

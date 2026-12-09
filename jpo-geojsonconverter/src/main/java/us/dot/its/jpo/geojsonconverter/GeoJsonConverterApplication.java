@@ -52,7 +52,6 @@ public class GeoJsonConverterApplication {
       };
    }
 
-   // Note: Customizing JsonMapper isn't necessary for Jackson 3, which includes java.time support and
-   // already has WRITE_DATES_AS_TIMESTAMPS=false by default
-
+   // Note: This application uses JsonDateMapper for Json serialization/deserialization.
+   // It does not have any controllers or Spring components that use Spring's JsonMapper.
 }

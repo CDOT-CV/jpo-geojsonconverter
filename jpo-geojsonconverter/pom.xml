@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.6</version>
+        <version>4.1.3</version>
         <relativePath /> <!-- lookup parent from repository -->
     </parent>
 
@@ -14,7 +14,7 @@
          that has literal coordinates.  See "Maven Central" in the README -->
     <groupId>${publish.groupId}</groupId>
     <artifactId>jpo-geojsonconverter</artifactId>
-    <version>4.1.0-alpha</version>
+    <version>5.0.0-alpha1</version>
     <packaging>jar</packaging>
     <name>jpo-geojsonconverter</name>
     <description>J2735 message to GeoJSON converter for US DOT ITS JPO ODE</description>
@@ -85,17 +85,15 @@
         <sonar.exclusions>src/main/**/GeoJsonConverterApplication.java,
             src/main/**/GeoJsonConverterProperties.java, src/main/**/KafkaConfiguration.java</sonar.exclusions>
         <!-- JaCoCo Properties -->
-        <jacoco.version>0.8.14</jacoco.version>
+        <jacoco.version>0.8.16</jacoco.version>
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
         <sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
         <sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
         <sonar.language>java</sonar.language>
         <!-- Kafka Streams version -->
-        <kafka.streams.version>3.9.1</kafka.streams.version>
+        <kafka.streams.version>3.9.2</kafka.streams.version>
         <kafka.version>${kafka.streams.version}</kafka.version>
         <jsonschema.generator.version>5.0.0</jsonschema.generator.version>
-        <jackson-bom.version>3.1.8</jackson-bom.version>
-        <jackson-2-bom.version>2.21.5</jackson-2-bom.version>
     </properties>
     <dependencies>
         <!-- Spring Boot Dependencies -->
@@ -309,7 +307,7 @@
             <plugin>
                 <groupId>org.sonarsource.scanner.maven</groupId>
                 <artifactId>sonar-maven-plugin</artifactId>
-                <version>3.10.0.2594</version>
+                <version>5.9.0.7382</version>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -373,7 +371,6 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-jar-plugin</artifactId>
-                        <version>3.2.0</version>
                         <configuration>
                             <archive>
                                 <manifest>
