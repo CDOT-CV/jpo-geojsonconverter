@@ -179,7 +179,6 @@
             <version>${kafka.version}</version>
             <scope>test</scope>
         </dependency>
-        <!-- Do not exclude Jackson 2 here.  Kafka Streams uses it at runtime for persistent state stores. -->
         <dependency>
             <groupId>org.apache.kafka</groupId>
             <artifactId>kafka-streams</artifactId>
