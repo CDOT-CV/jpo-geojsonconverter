@@ -16,7 +16,11 @@ public class DateJsonMapper {
                 JsonMapper.builderWithJackson2Defaults()
                     .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
                     .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
-                    .changeDefaultPropertyInclusion(includeValues -> includeValues.withValueInclusion(NON_NULL))
+                    .changeDefaultPropertyInclusion(includeValues ->
+                            includeValues
+                                    .withValueInclusion(NON_NULL) // Applies to normal properties
+                                    .withContentInclusion(NON_NULL) // Applies to contained values (e.g. Maps, Optionals)
+                    )
                     .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                     .build();
     }
