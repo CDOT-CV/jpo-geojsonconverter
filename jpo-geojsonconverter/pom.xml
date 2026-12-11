@@ -14,7 +14,7 @@
          that has literal coordinates.  See "Maven Central" in the README -->
     <groupId>${publish.groupId}</groupId>
     <artifactId>jpo-geojsonconverter</artifactId>
-    <version>4.0.0-alpha2</version>
+    <version>4.0.0-alpha2-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>jpo-geojsonconverter</name>
     <description>J2735 message to GeoJSON converter for US DOT ITS JPO ODE</description>
