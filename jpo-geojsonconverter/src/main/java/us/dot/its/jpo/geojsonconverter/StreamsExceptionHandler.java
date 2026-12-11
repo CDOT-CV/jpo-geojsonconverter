@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
  * Handler for unhandled exceptions thrown from Streams topologies that
  *  logs the exception to a topic, and allows choosing the shutdown behavior.
  * 
- * See {@link https://cwiki.apache.org/confluence/display/KAFKA/KIP-671%3A+Introduce+Kafka+Streams+Specific+Uncaught+Exception+Handler}
+ * See <a href="https://cwiki.apache.org/confluence/display/KAFKA/KIP-671%3A+Introduce+Kafka+Streams+Specific+Uncaught+Exception+Handler">KIP-671</a>
  * for a description of the options.
  */
 public class StreamsExceptionHandler implements StreamsUncaughtExceptionHandler {

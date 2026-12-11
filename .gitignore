@@ -2,3 +2,4 @@ jpo-geojsonconverter/target/**
 .env
 .idea/
 *.iml
+.flattened-pom.xml

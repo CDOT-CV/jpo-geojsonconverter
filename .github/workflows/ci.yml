@@ -7,6 +7,25 @@ on:
     branches: [develop, master]
 
 jobs:
+  # Run the same Maven build as the publish workflows, minus GPG signing and the upload, so
+  # publishing failures (javadoc doclint, flatten, sources) show up on the PR instead of at
+  # release time.  This includes the enforcer check that a release version has no SNAPSHOT
+  # dependencies (such as a jpo-ode snapshot), which snapshot versions skip.
+  maven-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up JDK
+        uses: actions/setup-java@v6.2.0
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+      - name: Verify release build
+        working-directory: jpo-geojsonconverter
+        run: |
+          mvn -P release,package-jar --batch-mode verify -Dgpg.skip -DskipTests
+
   sonar:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -17,7 +36,7 @@ jobs:
           submodules: recursive
           fetch-depth: 0
       - name: Set up JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6.2.0
         with:
           java-version: "21"
           distribution: "temurin"

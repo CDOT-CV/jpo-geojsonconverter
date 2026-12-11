@@ -12,6 +12,8 @@ on:
 
 jobs:
   dockerhub-geojsonconverter:
+    # Only the usdot-jpo-ode repository publishes the usdotjpoode/geojsonconverter image; skip in forks
+    if: github.repository == 'usdot-jpo-ode/jpo-geojsonconverter'
     uses: usdot-jpo-ode/actions/.github/workflows/dockerhub.yml@main
     with:
       image: usdotjpoode/geojsonconverter

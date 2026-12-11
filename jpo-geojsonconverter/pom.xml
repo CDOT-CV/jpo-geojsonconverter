@@ -10,19 +10,80 @@
         <relativePath /> <!-- lookup parent from repository -->
     </parent>
 
-    <scm>
-        <developerConnection>scm:git:https://github.com/usdot-jpo-ode/jpo-geojsonconverter.git</developerConnection>
-        <tag>jpo-geojsonconverter-usdot-3.0.1</tag>
-    </scm>
-
-    <groupId>usdot.jpo.ode</groupId>
+    <!-- Published to Maven Central under the groupId ${publish.groupId}, with a flattened pom
+         that has literal coordinates.  See "Maven Central" in the README -->
+    <groupId>${publish.groupId}</groupId>
     <artifactId>jpo-geojsonconverter</artifactId>
     <version>4.0.0-alpha2-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>jpo-geojsonconverter</name>
     <description>J2735 message to GeoJSON converter for US DOT ITS JPO ODE</description>
+    <url>https://github.com/${publish.githubRepository}</url>
+
+    <licenses>
+        <license>
+            <name>Apache 2.0 License</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.html</url>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>drewjj</id>
+            <name>Drew Johnston</name>
+            <organization>Neaera Consulting</organization>
+        </developer>
+        <developer>
+            <id>iyourshaw</id>
+            <name>Ivan Yourshaw</name>
+            <email>39739503+iyourshaw@users.noreply.github.com</email>
+            <organization>Neaera Consulting</organization>
+        </developer>
+        <developer>
+            <id>Michael7371</id>
+            <name>Michael English</name>
+            <organization>Neaera Consulting</organization>
+        </developer>
+        <developer>
+            <id>John-Wiens</id>
+            <name>John Wiens</name>
+            <organization>Neaera Consulting</organization>
+        </developer>
+        <developer>
+            <id>SaikrishnaBairamoni</id>
+            <name>Saikrishna Bairamoni</name>
+            <organization>Leidos</organization>
+        </developer>
+        <developer>
+            <id>dan-du-car</id>
+            <name>Dan Du</name>
+            <organization>Leidos</organization>
+        </developer>
+        <developer>
+            <id>pmonington</id>
+            <name>Paige Monington</name>
+            <organization>Trihydro</organization>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/${publish.githubRepository}.git</connection>
+        <developerConnection>scm:git:https://github.com/${publish.githubRepository}.git</developerConnection>
+        <url>https://github.com/${publish.githubRepository}.git</url>
+        <tag>HEAD</tag>
+    </scm>
+
     <properties>
         <java.version>21</java.version>
+        <!-- Publishing coordinates.  Each fork's publish workflow overrides these with -D; see
+             "Maven Central" in the README -->
+        <publish.groupId>io.github.usdot-jpo-ode</publish.groupId>
+        <publish.githubRepository>usdot-jpo-ode/jpo-geojsonconverter</publish.githubRepository>
+        <!-- The jpo-ode libraries to build against.  Edit these to use another publisher's jpo-ode
+             or a snapshot (which also needs the Central Portal snapshot repository), or override
+             them for one build, such as with -Djpoode.version=7.0.0-SNAPSHOT.  The publish
+             workflows don't override them, so a published release depends on the values here -->
+        <jpoode.group.id>io.github.cdot-cv</jpoode.group.id>
         <jpoode.version>7.0.0-alpha3</jpoode.version>
         <sonar.organization>usdot-jpo-ode</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
@@ -37,8 +98,6 @@
         <!-- Kafka Streams version -->
         <kafka.streams.version>3.9.2</kafka.streams.version>
         <kafka.version>${kafka.streams.version}</kafka.version>
-        <!-- Allow override of github organization when publishing artifacts to github -->
-        <github_organization>usdot-jpo-ode</github_organization>
         <jsonschema.generator.version>5.0.0</jsonschema.generator.version>
     </properties>
     <dependencies>
@@ -72,6 +131,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
             <scope>runtime</scope>
+            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -131,9 +191,9 @@
         </dependency>
 
         <!-- JPO-ODE Module Dependencies -->
-        <!-- NOTE: These are pulled from GitHub Maven Central -->
+        <!-- NOTE: These are pulled from Maven Central -->
         <dependency>
-            <groupId>io.github.cdot-cv</groupId>
+            <groupId>${jpoode.group.id}</groupId>
             <artifactId>jpo-ode-core</artifactId>
             <version>${jpoode.version}</version>
             <exclusions>
@@ -142,26 +202,12 @@
                     <groupId>junit</groupId>
                     <artifactId>junit</artifactId>
                 </exclusion>
-                <!-- The jpo-ode parent pom adds groovy-all to every module. Neither the ODE
-                     libraries nor this project use Groovy, and it brings vulnerable ant/testng
-                     onto the runtime classpath. -->
-                <exclusion>
-                    <groupId>org.codehaus.groovy</groupId>
-                    <artifactId>*</artifactId>
-                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>io.github.cdot-cv</groupId>
+            <groupId>${jpoode.group.id}</groupId>
             <artifactId>jpo-ode-plugins</artifactId>
             <version>${jpoode.version}</version>
-            <exclusions>
-                <!-- See jpo-ode-core: unused groovy-all from the jpo-ode parent pom -->
-                <exclusion>
-                    <groupId>org.codehaus.groovy</groupId>
-                    <artifactId>*</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <!-- Other Dependencies -->
@@ -221,30 +267,32 @@
             <version>6.4.0</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- Transitive version overrides for security fixes.  These are direct dependencies rather
+             than dependencyManagement because the flattened pom drops dependencyManagement, so
+             projects that use the published jar would otherwise get the older versions.  Each
+             keeps the scope it has as a transitive dependency -->
+        <!-- snappy-java and lz4-java come from kafka-clients 3.9.2, which ships
+             snappy-java 1.1.10.5 and lz4-java 1.10.1. 1.11.4 is what Kafka 4.3.2 uses. -->
+        <dependency>
+            <groupId>org.xerial.snappy</groupId>
+            <artifactId>snappy-java</artifactId>
+            <version>1.1.10.12</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>at.yawk.lz4</groupId>
+            <artifactId>lz4-java</artifactId>
+            <version>1.11.4</version>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- org.json comes from jpo-ode-common -->
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20260814</version>
+        </dependency>
     </dependencies>
-    <dependencyManagement>
-        <dependencies>
-            <!-- Transitive version overrides for security fixes -->
-            <!-- snappy-java and lz4-java come from kafka-clients 3.9.2, which ships
-                 snappy-java 1.1.10.5 and lz4-java 1.10.1. 1.11.4 is what Kafka 4.3.2 uses. -->
-            <dependency>
-                <groupId>org.xerial.snappy</groupId>
-                <artifactId>snappy-java</artifactId>
-                <version>1.1.10.12</version>
-            </dependency>
-            <dependency>
-                <groupId>at.yawk.lz4</groupId>
-                <artifactId>lz4-java</artifactId>
-                <version>1.11.4</version>
-            </dependency>
-            <!-- org.json comes from jpo-ode-common -->
-            <dependency>
-                <groupId>org.json</groupId>
-                <artifactId>json</artifactId>
-                <version>20260814</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
     <repositories>
         <repository>
             <id>osgeo</id>
@@ -256,6 +304,35 @@
     <build>
         <finalName>${project.artifactId}</finalName>
         <plugins>
+            <!-- Write literal coordinates (groupId, url, scm) and resolved dependencies into the
+                 installed and deployed pom, which then doesn't refer to the Spring Boot parent -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>1.8.0</version>
+                <configuration>
+                    <flattenMode>ossrh</flattenMode>
+                    <pomElements>
+                        <contributors>keep</contributors>
+                    </pomElements>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten-clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.sonarsource.scanner.maven</groupId>
                 <artifactId>sonar-maven-plugin</artifactId>
@@ -347,13 +424,107 @@
                 </plugins>
             </build>
         </profile>
+
+        <!-- Builds, signs and publishes the jar to Maven Central.  Used by the
+             maven-publish-release and maven-publish-snapshot workflows -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>enforce-release-dependencies</id>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <configuration>
+                                    <rules>
+                                        <!-- A release can't depend on snapshots, such as a jpo-ode snapshot.
+                                             Snapshot versions skip this check. -->
+                                        <requireReleaseDeps>
+                                            <onlyWhenRelease>true</onlyWhenRelease>
+                                            <message>A release can't depend on SNAPSHOT versions</message>
+                                        </requireReleaseDeps>
+                                    </rules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>3.4.0</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>3.12.0</version>
+                        <configuration>
+                            <!-- Skip the "missing" checks ("no comment", "no @param", ...), which only produce
+                                 warnings.  The other doclint checks still run, and their errors fail the build. -->
+                            <doclint>all,-missing</doclint>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>attach-javadoc</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                                <configuration>
+                                    <bestPractices>true</bestPractices>
+                                    <gpgArguments>
+                                        <arg>--pinentry-mode</arg>
+                                        <arg>loopback</arg>
+                                    </gpgArguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.10.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <!-- Releases are approved in the GitHub maven-central-release environment, so publish
+                                 without a second manual step in the Central Portal -->
+                            <autoPublish>true</autoPublish>
+                            <!-- Wait until the artifacts are live so a publishing failure fails the workflow -->
+                            <waitUntil>published</waitUntil>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
-    <!-- GitHub Artifact publishing configuration -->
-    <distributionManagement>
-        <repository>
-            <id>github</id>
-            <name>GitHub Packages</name>
-            <url>https://maven.pkg.github.com/${github_organization}/jpo-geojsonconverter</url>
-        </repository>
-    </distributionManagement>
 </project>
