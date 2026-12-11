@@ -25,12 +25,9 @@ jobs:
       - name: Run Sonar
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          MAVEN_GITHUB_TOKEN_NAME: ${{ vars.MAVEN_GITHUB_TOKEN_NAME }}
-          MAVEN_GITHUB_TOKEN: ${{ secrets.MAVEN_GITHUB_TOKEN }}
-          MAVEN_GITHUB_ORG: ${{ github.repository_owner }}
         run: |
           cd jpo-geojsonconverter
-          mvn -s settings.xml -e clean org.jacoco:jacoco-maven-plugin:prepare-agent package sonar:sonar \
+          mvn -e clean org.jacoco:jacoco-maven-plugin:prepare-agent package sonar:sonar \
             -Dsonar.projectKey=${{ github.repository_owner }}_jpo-geojsonconverter \
             -Dsonar.projectName=jpo-geojsonconverter \
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || github.repository_owner }} \

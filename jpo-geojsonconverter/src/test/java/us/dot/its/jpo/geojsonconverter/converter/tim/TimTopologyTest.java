@@ -19,9 +19,9 @@ import org.apache.kafka.streams.Topology;
 import org.apache.kafka.streams.TopologyTestDriver;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
-import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
+import us.dot.its.jpo.geojsonconverter.JsonUtil;
 import us.dot.its.jpo.geojsonconverter.partitioner.RsuTimKey;
 import us.dot.its.jpo.geojsonconverter.pojos.tim.ProcessedTim;
 import us.dot.its.jpo.geojsonconverter.serialization.deserializers.JsonDeserializer;
@@ -99,12 +99,12 @@ class TimTopologyTest {
 
             inputTopic.pipeInput(loadResource("/json/sample.ode-tim-with-signature.json"));
 
-            JsonNode signedDataMetadata = DateJsonMapper.getInstance().readTree(outputTopic.readValue())
+            JsonNode signedDataMetadata = JsonUtil.getStrictJsonMapper().readTree(outputTopic.readValue())
                     .path("signedDataMetadata");
-            assertEquals("2026-06-08T23:59:14.142Z", signedDataMetadata.path("generationTime").asText());
-            assertEquals("2026-06-09T03:59:14.142Z", signedDataMetadata.path("expiryTime").asText());
-            assertEquals("2026-06-04T19:42:18.000Z", signedDataMetadata.path("certificateValidityStart").asText());
-            assertEquals("2026-06-11T20:42:18.000Z", signedDataMetadata.path("certificateValidityEnd").asText());
+            assertEquals("2026-06-08T23:59:14.142Z", signedDataMetadata.path("generationTime").asString());
+            assertEquals("2026-06-09T03:59:14.142Z", signedDataMetadata.path("expiryTime").asString());
+            assertEquals("2026-06-04T19:42:18.000Z", signedDataMetadata.path("certificateValidityStart").asString());
+            assertEquals("2026-06-11T20:42:18.000Z", signedDataMetadata.path("certificateValidityEnd").asString());
         }
     }
 

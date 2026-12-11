@@ -7,8 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.ClassPathResource;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 class ProcessedTimSchemaTest extends AbstractJsonValidatorTest {
 
@@ -32,7 +33,7 @@ class ProcessedTimSchemaTest extends AbstractJsonValidatorTest {
         JsonNode processedTim = mapper.readTree(getTestJson(new ClassPathResource("json/sample.processed-tim.json")));
         JsonNode content = processedTim.at("/dataFrameFeatureCollection/features/0/properties/content");
 
-        ((com.fasterxml.jackson.databind.node.ObjectNode) content).put("type", contentType);
+        ((ObjectNode) content).put("type", contentType);
         assertTrue(validator.validate(processedTim.toString()).isValid());
     }
 
@@ -43,7 +44,7 @@ class ProcessedTimSchemaTest extends AbstractJsonValidatorTest {
         JsonNode processedTim = mapper.readTree(getTestJson(new ClassPathResource("json/sample.processed-tim.json")));
         JsonNode content = processedTim.at("/dataFrameFeatureCollection/features/0/properties/content");
 
-        ((com.fasterxml.jackson.databind.node.ObjectNode) content).put("type", contentType);
+        ((ObjectNode) content).put("type", contentType);
         assertFalse(validator.validate(processedTim.toString()).isValid());
     }
 }

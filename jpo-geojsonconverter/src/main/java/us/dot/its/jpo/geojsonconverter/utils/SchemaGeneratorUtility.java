@@ -1,12 +1,13 @@
 package us.dot.its.jpo.geojsonconverter.utils;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.github.victools.jsonschema.generator.*;
-import com.github.victools.jsonschema.module.jackson.JacksonModule;
+import com.github.victools.jsonschema.module.jackson.JacksonSchemaModule;
 import lombok.extern.slf4j.Slf4j;
+import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.bsm.ProcessedBsm;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.map.ProcessedMap;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.psm.ProcessedPsm;
@@ -18,9 +19,9 @@ import us.dot.its.jpo.geojsonconverter.pojos.tim.ProcessedTim;
 import us.dot.its.jpo.geojsonconverter.pojos.ssm.ProcessedSsm;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Duration;
 
 @Slf4j
 public class SchemaGeneratorUtility {
@@ -37,13 +38,13 @@ public class SchemaGeneratorUtility {
             Class<?>[] targetClasses = {ProcessedPsm.class, ProcessedBsm.class, ProcessedMap.class, ProcessedSpat.class,
                     ProcessedRTCM.class, ProcessedSrm.class, ProcessedSsm.class, ProcessedTim.class};
 
-            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectMapper objectMapper = DateJsonMapper.getInstance();
 
             SchemaGeneratorConfigBuilder configBuilder =
                     new SchemaGeneratorConfigBuilder(objectMapper, SchemaVersion.DRAFT_2020_12,
                             OptionPreset.PLAIN_JSON);
 
-            configBuilder.with(new JacksonModule());
+            configBuilder.with(new JacksonSchemaModule());
 
             configBuilder.with(Option.EXTRA_OPEN_API_FORMAT_VALUES)
                     .with(Option.DEFINITIONS_FOR_ALL_OBJECTS)
@@ -53,6 +54,17 @@ public class SchemaGeneratorUtility {
                     .without(Option.PUBLIC_NONSTATIC_FIELDS)
                     .with(Option.NONPUBLIC_NONSTATIC_FIELDS_WITH_GETTERS)
                     .without(Option.NONPUBLIC_NONSTATIC_FIELDS_WITHOUT_GETTERS);
+
+            // DateJsonMapper writes Durations as decimal seconds, e.g. 34.325
+            configBuilder.forTypesInGeneral().withCustomDefinitionProvider((javaType, context) -> {
+                if (!Duration.class.equals(javaType.getErasedType())) {
+                    return null;
+                }
+                ObjectNode durationSchema = context.getGeneratorConfig().createObjectNode()
+                        .put(context.getKeyword(SchemaKeyword.TAG_TYPE), context.getKeyword(SchemaKeyword.TAG_TYPE_NUMBER));
+                return new CustomDefinition(durationSchema, CustomDefinition.INLINE_DEFINITION,
+                        CustomDefinition.INCLUDING_ATTRIBUTES);
+            });
 
             SchemaGenerator generator = new SchemaGenerator(configBuilder.build());
 

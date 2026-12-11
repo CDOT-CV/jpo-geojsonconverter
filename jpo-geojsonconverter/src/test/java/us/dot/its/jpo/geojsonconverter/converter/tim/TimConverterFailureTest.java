@@ -96,11 +96,11 @@ class TimConverterFailureTest {
         String output = processedTim.toString();
         var json = DateJsonMapper.getInstance().readTree(output);
         var failedFeature = json.at("/dataFrameFeatureCollection/features/" + failedFrame);
-        assertEquals("Feature", failedFeature.path("type").asText());
+        assertEquals("Feature", failedFeature.path("type").asString());
         assertEquals(failedFrame, failedFeature.path("id").asInt());
         assertTrue(failedFeature.has("geometry"));
         assertTrue(failedFeature.path("geometry").isNull());
-        assertEquals("$.dataFrames[" + failedFrame + "]", json.at("/validationMessages/0/jsonPath").asText());
+        assertEquals("$.dataFrames[" + failedFrame + "]", json.at("/validationMessages/0/jsonPath").asString());
         AbstractJsonValidator validator = new AbstractJsonValidator("classpath:schemas/processed-tim.schema.json") {
         };
         assertTrue(validator.validate(output).isValid());

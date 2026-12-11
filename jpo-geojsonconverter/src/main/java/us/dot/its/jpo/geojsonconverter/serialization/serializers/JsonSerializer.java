@@ -1,7 +1,7 @@
 package us.dot.its.jpo.geojsonconverter.serialization.serializers;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 
 import org.apache.kafka.common.serialization.Serializer;
@@ -18,13 +18,13 @@ public class JsonSerializer<T> implements Serializer<T> {
 
     private static Logger logger = LoggerFactory.getLogger(JsonSerializer.class);
 
-    private final ObjectMapper mapper = DateJsonMapper.getInstance();
+    private final JsonMapper mapper = DateJsonMapper.getInstance();
 
     @Override
     public byte[] serialize(String topic, T data) {
         try {
             return mapper.writeValueAsBytes(data);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             String errMsg = String.format("Exception serializing %s to bytes: %s", data, e.getMessage());
             logger.error(errMsg);
             return null;

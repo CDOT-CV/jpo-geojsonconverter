@@ -51,7 +51,7 @@ public class JsonValidatorResult {
                 fmt.format("Validation Errors:%n");
                 
                 for (var exception : getExceptions()) {
-                    fmt.format("JsonProcessingException: %s%n", exception.getMessage());
+                    fmt.format("Exception: %s%n", exception.getMessage());
                 }
 
                 for (Error vm : getValidationMessages()) {
