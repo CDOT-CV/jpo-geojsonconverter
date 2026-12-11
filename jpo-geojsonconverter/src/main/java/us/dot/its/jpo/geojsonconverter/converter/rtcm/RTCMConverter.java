@@ -204,6 +204,27 @@ public class RTCMConverter {
 
     }
 
+    /**
+     * Reads an int the way Jackson 2 {@code JsonNode.asInt()} did.  Jackson 3 returns the default for
+     * strings with whitespace or a decimal point, so strings are trimmed and parsed here, falling back
+     * to a truncated double.  Unparseable values yield 0.
+     */
+    static int lenientAsInt(JsonNode node) {
+        if (!node.isString()) {
+            return node.asInt(0);
+        }
+        String text = node.asString().trim();
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            try {
+                return (int) Double.parseDouble(text);
+            } catch (NumberFormatException e2) {
+                return 0;
+            }
+        }
+    }
+
     private void decodeMessages(RTCMProperties properties, RTCMmessageList messageList) {
         List<DecodedRTCMmessage> decodedMessages = new ArrayList<>();
         Set<Integer> types = new LinkedHashSet<>();
@@ -215,14 +236,11 @@ public class RTCMConverter {
             decodedMessage.setDecodedMessage(node);
 
             if (node.has("type")) {
-                // use asInt with default value to avoid throwing on unparseable in Jackson 3
-                // (difference from Jackson 2)
-                types.add(node.get("type").asInt(0));
+                types.add(lenientAsInt(node.get("type")));
             }
 
             if (node.has("station_id")) {
-                // use asInt with default value to avoid throwing on unparseable in Jackson 3
-                properties.setStationId(node.get("station_id").asInt(0));
+                properties.setStationId(lenientAsInt(node.get("station_id")));
             }
         }
 

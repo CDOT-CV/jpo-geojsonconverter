@@ -88,6 +88,17 @@ public class RTCMConverterTest {
         assertEquals(2001, properties.getStationId());
     }
 
+    @Test
+    public void processRtcmParsesPaddedAndDecimalStringDecodedTypeAndStationId() {
+        var converter = new RTCMConverter(decoderReturning("{\"type\":\" 1005 \",\"station_id\":\"2001.0\"}"));
+        var messageFrame = mapper.readValue(RTCM_CTI4501_VALID, RTCMcorrectionsMessageFrame.class);
+
+        RTCMProperties properties = converter.processRTCM(messageFrame).getProperties();
+
+        assertThat(properties.getMessageTypes(), contains(1005));
+        assertEquals(2001, properties.getStationId());
+    }
+
     private static RTCMDecoder decoderReturning(String decodedJson) {
         return new RTCMDecoder(false) {
             @Override
