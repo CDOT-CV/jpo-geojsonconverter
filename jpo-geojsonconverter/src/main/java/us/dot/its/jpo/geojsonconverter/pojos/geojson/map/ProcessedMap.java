@@ -3,13 +3,13 @@ package us.dot.its.jpo.geojsonconverter.pojos.geojson.map;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Generated;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.connectinglanes.ConnectingLanesFeatureCollection;
 
@@ -28,11 +28,11 @@ public class ProcessedMap<TGeometry> {
 
     @Override
     public String toString() {
-        ObjectMapper mapper = DateJsonMapper.getInstance();
+        JsonMapper mapper = DateJsonMapper.getInstance();
         String testReturn = "";
         try {
             testReturn = (mapper.writeValueAsString(this));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error(e.getMessage(), e);
         }
         return testReturn;

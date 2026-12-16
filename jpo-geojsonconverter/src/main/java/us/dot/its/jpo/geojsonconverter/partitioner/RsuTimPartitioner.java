@@ -27,7 +27,7 @@ public class RsuTimPartitioner<K, V> implements StreamPartitioner<K, V> {
             partitionBytes = JSON_SERIALIZER.serialize(topic, key);
         }
 
-        // JsonSerializer logs JsonProcessingException and returns null. A processed-message key must remain
+        // JsonSerializer logs JacksonExceptions and returns null. A processed-message key must remain
         // serializable so that partition selection and the key written to Kafka use the same logical value.
         if (partitionBytes == null) {
             throw new SerializationException("Unable to serialize TIM key for partitioning");

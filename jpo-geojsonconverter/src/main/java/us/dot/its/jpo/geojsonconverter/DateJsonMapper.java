@@ -1,26 +1,32 @@
 package us.dot.its.jpo.geojsonconverter;
 
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
+
+import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 
 public class DateJsonMapper {
-    final static ObjectMapper objectMapper;
+    static final JsonMapper jsonMapper;
 
     static {
-        // Initialize the ObjectMapper for general use
-        objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
-        objectMapper.setSerializationInclusion(Include.NON_NULL);
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-
+        // Initialize the JsonMapper for general use
+        jsonMapper =
+                JsonMapper.builderWithJackson2Defaults()
+                    .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+                    .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+                    .changeDefaultPropertyInclusion(includeValues ->
+                            includeValues
+                                    .withValueInclusion(NON_NULL) // Applies to normal properties
+                                    .withContentInclusion(NON_NULL) // Applies to contained values (e.g. Maps, Optionals)
+                    )
+                    .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .build();
     }
 
-    public static ObjectMapper getInstance() {
-        return objectMapper;
+    public static JsonMapper getInstance() {
+        return jsonMapper;
     }
 
 }

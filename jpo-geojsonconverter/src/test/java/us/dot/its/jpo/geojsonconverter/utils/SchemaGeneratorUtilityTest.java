@@ -1,9 +1,11 @@
 package us.dot.its.jpo.geojsonconverter.utils;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.File;
 import java.lang.reflect.Method;
@@ -42,10 +44,26 @@ public class SchemaGeneratorUtilityTest {
         JsonNode utcTimeStampTs = properties.path("utcTimeStampTS");
 
         assertTrue(utcTimeStampTs.isObject());
-        assertEquals("string", utcTimeStampTs.path("type").asText());
-        assertEquals("date-time", utcTimeStampTs.path("format").asText());
+        assertEquals("string", utcTimeStampTs.path("type").asString());
+        assertEquals("date-time", utcTimeStampTs.path("format").asString());
         assertFalse(properties.has("getUtcTimeStampTS()"));
         assertFalse(properties.has("class()"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "processed-srm.schema.json, /$defs/ProcessedSignalRequest/properties/estimatedTimeOfArrivalDurationSeconds",
+            "processed-srm.schema.json, /$defs/SrmProperties/properties/transitScheduleSeconds",
+            "processed-ssm.schema.json, /$defs/ProcessedSignalStatus/properties/estimatedTimeOfArrivalDurationSeconds"})
+    public void run_writesDurationPropertiesAsNumbers(String schemaFile, String propertyPointer) throws Exception {
+        Path outputDir = Files.createTempDirectory("schema-generator-test-");
+        assertEquals(0, SchemaGeneratorUtility.run(new String[] {"--output", outputDir.toString()}));
+
+        JsonNode schema = new ObjectMapper().readTree(outputDir.resolve(schemaFile).toFile());
+        JsonNode property = schema.at(propertyPointer);
+
+        // DateJsonMapper writes Durations as decimal seconds, e.g. 34.325
+        assertEquals("number", property.path("type").asString(), property.toString());
     }
 
     @Test
@@ -67,8 +85,8 @@ public class SchemaGeneratorUtilityTest {
 
         JsonNode utcTimeStampTs = result.path("properties").path("utcTimeStampTS");
         assertTrue(utcTimeStampTs.isObject());
-        assertEquals("string", utcTimeStampTs.path("type").asText());
-        assertEquals("date-time", utcTimeStampTs.path("format").asText());
+        assertEquals("string", utcTimeStampTs.path("type").asString());
+        assertEquals("date-time", utcTimeStampTs.path("format").asString());
     }
 
     @Test
@@ -83,7 +101,7 @@ public class SchemaGeneratorUtilityTest {
         JsonNode result = invokeEnsureUtcTimeStampTsProperty(schema);
 
         JsonNode utcTimeStampTs = result.path("properties").path("utcTimeStampTS");
-        assertEquals("custom-format", utcTimeStampTs.path("format").asText());
+        assertEquals("custom-format", utcTimeStampTs.path("format").asString());
     }
 
     @Test

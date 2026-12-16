@@ -7,7 +7,7 @@ import lombok.Generated;
 
 @Generated
 @Data
-@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonInclude(value = JsonInclude.Include.NON_NULL, content = JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ProcessedBrakeSystemStatus {
     private ProcessedBrakeAppliedStatus wheelBrakes;

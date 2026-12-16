@@ -5,10 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Arrays;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import us.dot.its.jpo.asn.j2735.r2024.TravelerInformation.TravelerInfoType;
+import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 
 class ProcessedTimEnumTest {
 
@@ -37,8 +38,8 @@ class ProcessedTimEnumTest {
     }
 
     @Test
-    void contentTypeMapsEveryWireValueAndRejectsUnknownValues() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
+    void contentTypeMapsEveryWireValueAndRejectsUnknownValues() {
+        JsonMapper mapper = DateJsonMapper.getInstance();
         for (ProcessedContentType contentType : ProcessedContentType.values()) {
             assertEquals(contentType, ProcessedContentType.fromValue(contentType.getValue()));
             String json = mapper.writeValueAsString(contentType);

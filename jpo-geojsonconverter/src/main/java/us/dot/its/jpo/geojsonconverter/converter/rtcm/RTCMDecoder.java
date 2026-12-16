@@ -1,21 +1,17 @@
 package us.dot.its.jpo.geojsonconverter.converter.rtcm;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.SystemUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
-import us.dot.its.jpo.geojsonconverter.GeoJsonConverterProperties;
 
 import java.io.File;
 import java.io.IOException;
 
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
 
@@ -66,7 +62,7 @@ public class RTCMDecoder {
      * @return JSON formatted partially decoded message.
      */
     public static JsonNode partialDecode(byte[] bytes) {
-        ObjectMapper mapper = DateJsonMapper.getInstance();
+        JsonMapper mapper = DateJsonMapper.getInstance();
         ObjectNode node = mapper.createObjectNode();
 
         // Need first 6 bytes to get preamble, length, type, station id.
@@ -139,10 +135,10 @@ public class RTCMDecoder {
             throw new RuntimeException(e);
         }
         log.debug("decode RTCM json: {}", json);
-        ObjectMapper mapper = DateJsonMapper.getInstance();
+        JsonMapper mapper = DateJsonMapper.getInstance();
         try {
             return mapper.readValue(json, JsonNode.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Decode RTCM json failed", e);
             var errNode = mapper.createObjectNode();
             errNode.put("error", e.getMessage());

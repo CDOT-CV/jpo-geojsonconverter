@@ -1,36 +1,37 @@
 package us.dot.its.jpo.geojsonconverter.converter.rtcm;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import java.util.stream.Stream;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import us.dot.its.jpo.asn.j2735.r2024.RTCMcorrections.RTCMcorrectionsMessageFrame;
+import us.dot.its.jpo.geojsonconverter.JsonUtil;
 import us.dot.its.jpo.geojsonconverter.pojos.ProcessedValidationMessage;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.rtcm.ProcessedRTCM;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.rtcm.RTCMProperties;
 
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @Slf4j
 public class RTCMConverterTest {
 
-    private final static ObjectMapper mapper = new ObjectMapper();
+    private static final JsonMapper mapper = JsonUtil.getStrictJsonMapper();
 
     @ParameterizedTest
     @MethodSource("params")
-    public void testProcessRtcm(String rtcmJson, boolean expectCti4501Conformant, String expectValidationMessageIncludes, Long expectUtcTime) throws JsonProcessingException {
+    public void testProcessRtcm(String rtcmJson, boolean expectCti4501Conformant, String expectValidationMessageIncludes, Long expectUtcTime) {
         RTCMDecoder decoder = new RTCMDecoder(false);
         RTCMConverter converter = new RTCMConverter(decoder);
         RTCMcorrectionsMessageFrame messageFrame = mapper.readValue(rtcmJson, RTCMcorrectionsMessageFrame.class);
@@ -64,6 +65,47 @@ public class RTCMConverterTest {
                 Arguments.of( RTCM_CTI4501_VALID, true, null,  1753482274168L ),
                 Arguments.of( RTCM_REV2_INVALID, false, "DE_RTCM_Revision", null )
         );
+    }
+
+    @Test
+    public void processRtcmToleratesNonNumericDecodedTypeAndStationId() {
+        var converter = new RTCMConverter(decoderReturning("{\"type\":\"unknown\",\"station_id\":\"n/a\"}"));
+        var messageFrame = mapper.readValue(RTCM_CTI4501_VALID, RTCMcorrectionsMessageFrame.class);
+
+        ProcessedRTCM processedRtcm = assertDoesNotThrow(() -> converter.processRTCM(messageFrame));
+
+        assertEquals(82, processedRtcm.getProperties().getMsgCnt());
+    }
+
+    @Test
+    public void processRtcmParsesNumericStringDecodedTypeAndStationId() {
+        var converter = new RTCMConverter(decoderReturning("{\"type\":\"1005\",\"station_id\":\"2001\"}"));
+        var messageFrame = mapper.readValue(RTCM_CTI4501_VALID, RTCMcorrectionsMessageFrame.class);
+
+        RTCMProperties properties = converter.processRTCM(messageFrame).getProperties();
+
+        assertThat(properties.getMessageTypes(), contains(1005));
+        assertEquals(2001, properties.getStationId());
+    }
+
+    @Test
+    public void processRtcmParsesPaddedAndDecimalStringDecodedTypeAndStationId() {
+        var converter = new RTCMConverter(decoderReturning("{\"type\":\" 1005 \",\"station_id\":\"2001.0\"}"));
+        var messageFrame = mapper.readValue(RTCM_CTI4501_VALID, RTCMcorrectionsMessageFrame.class);
+
+        RTCMProperties properties = converter.processRTCM(messageFrame).getProperties();
+
+        assertThat(properties.getMessageTypes(), contains(1005));
+        assertEquals(2001, properties.getStationId());
+    }
+
+    private static RTCMDecoder decoderReturning(String decodedJson) {
+        return new RTCMDecoder(false) {
+            @Override
+            public JsonNode decodeRtcm(String hex) {
+                return mapper.readTree(decodedJson);
+            }
+        };
     }
 
 

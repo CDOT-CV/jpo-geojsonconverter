@@ -3,10 +3,11 @@ package us.dot.its.jpo.geojsonconverter.pojos.geojson;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
 
 public abstract class GeoJSON {
-    private static final ObjectMapper mapper = new ObjectMapper();
+    private static final JsonMapper mapper = DateJsonMapper.getInstance();
 
     @JsonCreator
     public GeoJSON() {

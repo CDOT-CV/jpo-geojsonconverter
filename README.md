@@ -421,7 +421,7 @@ Example ProcessedPsm message:
 		"originIp": "172.18.0.1",
 		"asn1": "00201A0000021BD86891DE75F84DA101C13F042E2214141FFF00022C2000270000000163B2CC79860100",
 		"validationMessages": [],
-		"basicType": "aPEDESTRIAN",
+		"basicType": "APEDESTRIAN",
 		"id": "24779D7E",
 		"msgCnt": 26,
 		"secMark": 3564,
@@ -896,7 +896,7 @@ amount of data being processed by the software. The GeoJsonConverter software ap
 
 ### Software Prerequisites
 
-The GeoJsonConverter is a micro service that runs as an independent application but serves the sole purpose of converting JSON objects created by the JPO-ODE via Apache Kafka. To support these JSON objects, the GeoJsonConverter application utilizes some classes from the JPO-ODE. These classes are referenced in the GeoJsonConverter by pulling the built `.jar` artifact from GitHub Maven Central. The JPO-ODE is still required to launch Kafka, Zookeeper, the ASN1 decoder and create the required Kafka topics. All other required dependencies will automatically be downloaded and installed as part of the Docker build process.
+The GeoJsonConverter is a micro service that runs as an independent application but serves the sole purpose of converting JSON objects created by the JPO-ODE via Apache Kafka. To support these JSON objects, the GeoJsonConverter application utilizes some classes from the JPO-ODE. These classes are referenced in the GeoJsonConverter by pulling the built `.jar` artifact from Maven Central. The JPO-ODE is still required to launch Kafka, Zookeeper, the ASN1 decoder and create the required Kafka topics. All other required dependencies will automatically be downloaded and installed as part of the Docker build process.
 
 - Docker: <https://docs.docker.com/engine/installation/>
 - Docker-Compose: <https://docs.docker.com/compose/install/>
@@ -975,53 +975,9 @@ docker-compose ps
 
 Verify the jpo-ode, kafka, zookeeper, asn1-decoder and asn1-encoder are running before performing step 3.
 
-#### Step 3 - Generate GitHub Token
+#### Step 3 - Build and run jpo-geojsonconverter application
 
-A GitHub token is required to pull artifacts from GitHub repositories. This is required to obtain the jpo-ode jars and must be done before attempting to build this repository.
-
-1. Log into GitHub.
-2. Navigate to Settings -> Developer settings -> Personal access tokens.
-3. Click "New personal access token (classic)".
-   1. As of now, GitHub does not support `Fine-grained tokens` for obtaining packages.
-4. Provide a name and expiration for the token.
-5. Select the `read:packages` scope.
-6. Click "Generate token" and copy the token.
-7. Copy the token name and token value into your `.env` file.
-8. Create a copy of [settings.xml](jpo-geojsonconverter/settings.xml) and save it to `~/.m2/settings.xml`
-9. Update the variables in your `~/.m2/settings.xml` with the token value and target jpo-ode organization. Here is an example filled in `settings.xml` file:
-
-```XML
-<?xml version="1.0" encoding="UTF-8"?>
-<settings>
-    <activeProfiles>
-        <activeProfile>default</activeProfile>
-    </activeProfiles>
-    <servers>
-        <server>
-            <id>github</id>
-            <username>jpo_geojsonconverter</username>
-            <password>ghp_token-string-value</password>
-        </server>
-    </servers>
-    <profiles>
-        <profile>
-            <id>default</id>
-            <repositories>
-                <repository>
-                    <id>github</id>
-                    <name>GitHub Apache Maven Packages</name>
-                    <url>https://maven.pkg.github.com/usdot-jpo-ode/jpo-ode</url>
-                    <snapshots>
-                        <enabled>false</enabled>
-                    </snapshots>
-                </repository>
-            </repositories>
-        </profile>
-    </profiles>
-</settings>
-```
-
-#### Step 4 - Build and run jpo-geojsonconverter application
+The jpo-ode jars are downloaded from Maven Central, so no GitHub token or Maven `settings.xml` is needed to build.
 
 **Notes:**
 
@@ -1070,13 +1026,6 @@ These variables are required for the image during runtime:
 - The `DOCKER_HOST_IP` environment variable is used to communicate with the bootstrap server that the instance of Kafka is running on.
 - The `GEOMETRY_OUTPUT_MODE` environmental variable is used to enable the Processed Map topology to create Well Known Text formatted messages on the `topic.ProcessedMapWKT` topic. Options are `GEOJSON_ONLY` or `WKT`, if the variable is not set it will default to `GEOJSON_ONLY`.
 -
-
-#### Image Building Environmental Variables
-
-These variables are passed into the Docker image as build arguments and allow for pulling the jpo-ode `.jar` files from GitHub Maven Central.
-
-- The `MAVEN_GITHUB_TOKEN` environment variable is the value of the generated token from xxx used for pulling the jpo-ode java image.
-- The `MAVEN_GITHUB_ORG` environment variable is the name of the GitHub organization to use for the jpo-ode repository.
 
 ### Values
 

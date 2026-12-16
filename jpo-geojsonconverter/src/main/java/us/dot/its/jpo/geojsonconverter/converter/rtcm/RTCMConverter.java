@@ -1,7 +1,7 @@
 package us.dot.its.jpo.geojsonconverter.converter.rtcm;
 
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.networknt.schema.Error;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -204,6 +204,27 @@ public class RTCMConverter {
 
     }
 
+    /**
+     * Reads an int the way Jackson 2 {@code JsonNode.asInt()} did.  Jackson 3 returns the default for
+     * strings with whitespace or a decimal point, so strings are trimmed and parsed here, falling back
+     * to a truncated double.  Unparseable values yield 0.
+     */
+    static int lenientAsInt(JsonNode node) {
+        if (!node.isString()) {
+            return node.asInt(0);
+        }
+        String text = node.asString().trim();
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            try {
+                return (int) Double.parseDouble(text);
+            } catch (NumberFormatException e2) {
+                return 0;
+            }
+        }
+    }
+
     private void decodeMessages(RTCMProperties properties, RTCMmessageList messageList) {
         List<DecodedRTCMmessage> decodedMessages = new ArrayList<>();
         Set<Integer> types = new LinkedHashSet<>();
@@ -215,11 +236,11 @@ public class RTCMConverter {
             decodedMessage.setDecodedMessage(node);
 
             if (node.has("type")) {
-                types.add(node.get("type").asInt());
+                types.add(lenientAsInt(node.get("type")));
             }
 
             if (node.has("station_id")) {
-                properties.setStationId(node.get("station_id").asInt());
+                properties.setStationId(lenientAsInt(node.get("station_id")));
             }
         }
 

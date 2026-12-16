@@ -68,12 +68,20 @@
     "MapNode" : {
       "type" : "object",
       "properties" : {
+        "delevation" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
         "delta" : {
           "type" : "array",
           "items" : {
             "type" : "integer",
             "format" : "int32"
           }
+        },
+        "dwidth" : {
+          "type" : "integer",
+          "format" : "int32"
         },
         "stopLine" : {
           "type" : "boolean"

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
 @Data
-@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonInclude(value = JsonInclude.Include.NON_NULL, content = JsonInclude.Include.NON_NULL)
 public class ProcessedLaneTypeAttributes {
     private ProcessedLaneAttributes_Vehicle vehicle;
     private ProcessedLaneAttributes_Crosswalk crosswalk;

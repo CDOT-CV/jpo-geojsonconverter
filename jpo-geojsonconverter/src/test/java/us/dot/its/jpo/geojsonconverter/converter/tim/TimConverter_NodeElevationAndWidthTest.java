@@ -1,13 +1,12 @@
 package us.dot.its.jpo.geojsonconverter.converter.tim;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import us.dot.its.jpo.asn.j2735.r2024.Common.NodeSetXY;
 import us.dot.its.jpo.asn.j2735.r2024.TravelerInformation.GeographicalPath;
 import us.dot.its.jpo.asn.j2735.r2024.TravelerInformation.TravelerDataFrame;
 import us.dot.its.jpo.asn.j2735.r2024.TravelerInformation.TravelerInformation;
-import us.dot.its.jpo.geojsonconverter.DateJsonMapper;
+import us.dot.its.jpo.geojsonconverter.JsonUtil;
 import us.dot.its.jpo.geojsonconverter.pojos.geojson.tim.*;
 import us.dot.its.jpo.geojsonconverter.pojos.tim.ProcessedTim;
 import us.dot.its.jpo.ode.model.OdeMessageFrameMetadata;
@@ -41,7 +40,7 @@ class TimConverter_NodeElevationAndWidthTest {
 
     @Test
     void testLaneWidthOffsetsWithoutDefaultProduceUnknownNodeWidths() throws IOException {
-        var mapper = DateJsonMapper.getInstance();
+        var mapper = JsonUtil.getStrictJsonMapper();
         TravelerInformation tim = mapper.readValue(loadResource(TIM_WITH_NODE_ELEVATION_AND_WIDTH),
                 TravelerInformation.class);
         GeographicalPath path = tim.getDataFrames().get(0).getRegions().get(0);
@@ -59,9 +58,8 @@ class TimConverter_NodeElevationAndWidthTest {
                 equalTo(Arrays.<Double>asList(null, null, null, null, null, null, null, null, null)));
     }
 
-    private void testElevationAndWidthProfileNumberOfNodes(String travelerInformationJson)
-            throws JsonProcessingException {
-        var mapper = DateJsonMapper.getInstance();
+    private void testElevationAndWidthProfileNumberOfNodes(String travelerInformationJson) {
+        var mapper = JsonUtil.getStrictJsonMapper();
         TravelerInformation tim = mapper.readValue(travelerInformationJson, TravelerInformation.class);
         OdeMessageFrameMetadata mockMetadata = new OdeMessageFrameMetadata();
         TimConverter timConverter = new TimConverter(new TimGeometryConverter());
