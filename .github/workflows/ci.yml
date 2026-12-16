@@ -10,30 +10,20 @@ jobs:
   # Run the same Maven build as the publish workflows, minus GPG signing and the upload, so
   # publishing failures (javadoc doclint, flatten, sources) show up on the PR instead of at
   # release time.  This includes the enforcer check that a release version has no SNAPSHOT
-  # dependencies (such as a jpo-ode snapshot), which snapshot versions skip.
-  maven-verify:
+  # dependencies (such as a jpo-ode snapshot), which snapshot versions skip.  The tests run once,
+  # here, and the Sonar step reuses their JaCoCo coverage report, which the pom generates in the
+  # package phase.
+  test-and-sonar:
+    name: Tests, release build check and Sonar
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jpo-geojsonconverter
     steps:
       - uses: actions/checkout@v6
-      - name: Set up JDK
-        uses: actions/setup-java@v6.2.0
-        with:
-          java-version: "21"
-          distribution: "temurin"
-          cache: "maven"
-      - name: Verify release build
-        working-directory: jpo-geojsonconverter
-        run: |
-          mvn -P release,package-jar --batch-mode verify -Dgpg.skip -DskipTests
-
-  sonar:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout ${{ github.event.repository.name }}
-        uses: actions/checkout@v6
         with:
           submodules: recursive
+          # Sonar uses the full history to assign new code and blame
           fetch-depth: 0
       - name: Set up JDK
         uses: actions/setup-java@v6.2.0
@@ -41,12 +31,16 @@ jobs:
           java-version: "21"
           distribution: "temurin"
           cache: "maven"
+      - name: Run tests and verify release build
+        run: |
+          mvn -P release,package-jar --batch-mode verify -Dgpg.skip
+      # PRs from forks don't get SONAR_TOKEN, so they skip this step
       - name: Run Sonar
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          cd jpo-geojsonconverter
-          mvn -e clean org.jacoco:jacoco-maven-plugin:prepare-agent package sonar:sonar \
+          mvn -e --batch-mode sonar:sonar \
             -Dsonar.projectKey=${{ github.repository_owner }}_jpo-geojsonconverter \
             -Dsonar.projectName=jpo-geojsonconverter \
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || github.repository_owner }} \
