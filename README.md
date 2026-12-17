@@ -127,6 +127,7 @@ The current version and release history of the JPO GeoJSON Converter: [Release N
 5. [Development Setup](#development-setup)
 6. [Contact Information](#contact-information)
 7. [Contributing](#contributing)
+8. [Maven Central](#maven-central)
 <!--
 #########################################
 ############# Usage Example #############
@@ -1113,7 +1114,12 @@ The schemas will be generated in `jpo-geojsonconverter/src/main/resources/schema
 
 ### Continuous Integration
 
-- TravisCI: <https://travis-ci.org/usdot-jpo-ode/jpo-ode>
+GitHub Actions workflows in [.github/workflows](.github/workflows):
+
+- `ci.yml`: runs the Sonar analysis with unit tests, and the `maven-verify` job, which runs the Maven Central release build without signing or uploading.
+- `docker.yml`: builds the Docker image on pull requests.
+- `dockerhub.yml`: builds and pushes the `usdotjpoode/geojsonconverter` image, only in the usdot-jpo-ode repository.
+- `maven-publish-release.yml` and `maven-publish-snapshot.yml`: publish the jar to Maven Central.  See [Maven Central](#maven-central).
 
 [Back to top](#toc)
 
@@ -1158,5 +1164,149 @@ Please read our [contributing guide](docs/contributing_guide.md) to learn about 
   - <https://github.com/usdot-jpo-ode/jpo-geojsonconverter>
 - USDOT ITS JPO ODE on Github (public)
   - <https://github.com/usdot-jpo-ode/jpo-ode>
+
+[Back to top](#toc)
+
+<!--
+#########################################
+############# Maven Central #############
+#########################################
+ -->
+
+<a name="maven-central"></a>
+
+## 8. Maven Central
+
+The library is published to Maven Central the same way as the jpo-ode libraries, with the same
+workflows, version scheme and GitHub settings.  The jpo-ode README's
+[Maven Central](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#maven-central) section
+describes them; this section covers what is specific to jpo-geojsonconverter.
+
+### Use as a Maven Dependency
+
+The `jpo-geojsonconverter` library is deployed to Maven Central.  Each organization that maintains
+this repository publishes under its own groupId.  The badges show the latest version each publisher
+has released and the latest snapshot; a badge shows "not found" until that publisher has published
+one.
+
+| Publisher | groupId | Release | Snapshot |
+|-----------|---------|---------|----------|
+| [USDOT JPO ODE](https://github.com/usdot-jpo-ode/jpo-geojsonconverter) | `io.github.usdot-jpo-ode` | [![Maven Central](https://img.shields.io/maven-central/v/io.github.usdot-jpo-ode/jpo-geojsonconverter?label=release)](https://central.sonatype.com/artifact/io.github.usdot-jpo-ode/jpo-geojsonconverter) | ![Snapshot](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fusdot-jpo-ode%2Fjpo-geojsonconverter%2Fmaven-metadata.xml&label=snapshot) |
+| [CDOT](https://github.com/CDOT-CV/jpo-geojsonconverter) | `io.github.cdot-cv` | [![Maven Central](https://img.shields.io/maven-central/v/io.github.cdot-cv/jpo-geojsonconverter?label=release)](https://central.sonatype.com/artifact/io.github.cdot-cv/jpo-geojsonconverter) | ![Snapshot](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fcdot-cv%2Fjpo-geojsonconverter%2Fmaven-metadata.xml&label=snapshot) |
+| [Neaera Consulting](https://github.com/neaeraconsulting/jpo-geojsonconverter) | `com.neaeraconsulting` | [![Maven Central](https://img.shields.io/maven-central/v/com.neaeraconsulting/jpo-geojsonconverter?label=release)](https://central.sonatype.com/artifact/com.neaeraconsulting/jpo-geojsonconverter) | ![Snapshot](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fcom%2Fneaeraconsulting%2Fjpo-geojsonconverter%2Fmaven-metadata.xml&label=snapshot) |
+
+The example below uses `io.github.usdot-jpo-ode`; substitute the groupId of the publisher you want,
+and replace `VERSION` with a version from its badge.  Add the library to the `dependencies` element
+in the consumer's `pom.xml`:
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>io.github.usdot-jpo-ode</groupId>
+    <artifactId>jpo-geojsonconverter</artifactId>
+    <version>VERSION</version>
+  </dependency>
+</dependencies>
+```
+
+Versions published before the move to Maven Central used the groupId `usdot.jpo.ode` and were
+published to GitHub Packages.  Projects that used them need to update the groupId, and they no
+longer need GitHub Packages credentials.
+
+The library depends on GeoTools (`org.geotools:gt-referencing`), which is published to the OSGeo
+repository rather than Maven Central.  The published pom declares the OSGeo repository, but builds
+that ignore repositories from dependency poms, such as those behind a mirror, need it in the
+consumer's `pom.xml` or the mirror:
+
+```xml
+<repositories>
+  <repository>
+    <id>osgeo</id>
+    <name>OSGeo Release Repository</name>
+    <url>https://repo.osgeo.org/repository/release/</url>
+    <snapshots>
+      <enabled>false</enabled>
+    </snapshots>
+  </repository>
+</repositories>
+```
+
+To consume snapshots, also add the Central Portal snapshot repository, as shown in the jpo-ode
+README's
+[Use as a Maven Dependency](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#use-as-a-maven-dependency),
+and use the `-SNAPSHOT` version shown in the Snapshot badge.
+
+When built from source, the library uses the groupId `io.github.usdot-jpo-ode` regardless of which
+fork the source comes from.  The published pom is flattened: it lists its dependencies with
+resolved versions and doesn't refer to the Spring Boot parent pom.
+
+#### Dependency versions in Spring Boot applications
+
+The library is built with Kafka 3.9, but Spring Boot 4.1 manages Kafka 4.2.  A Spring Boot
+application's dependency management takes precedence over the versions in the published pom, so
+the application has to set its Kafka version to match.  Use the `kafka.streams.version` value from
+[jpo-geojsonconverter/pom.xml](jpo-geojsonconverter/pom.xml) for the release you consume.
+
+If the application's parent is `spring-boot-starter-parent`, override the property:
+
+```xml
+<properties>
+  <kafka.version>3.9.2</kafka.version>
+</properties>
+```
+
+If the application imports `spring-boot-dependencies` instead, declare the Kafka versions in its
+own `dependencyManagement`, which takes precedence over imported BOMs:
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.kafka</groupId>
+      <artifactId>kafka-clients</artifactId>
+      <version>3.9.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.kafka</groupId>
+      <artifactId>kafka-streams</artifactId>
+      <version>3.9.2</version>
+    </dependency>
+    <!-- spring-boot-dependencies import follows -->
+  </dependencies>
+</dependencyManagement>
+```
+
+Spring Boot 4.1 already manages the Jackson versions that the library and the jpo-ode libraries
+need.  An application on Spring Boot 4.0 has to raise its Jackson versions, as described in the
+jpo-ode README's
+[Jackson versions in Spring Boot applications](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#jackson-versions-in-spring-boot-applications).
+
+### Publishing to Maven Central
+
+The `Publish JAR to the Maven Central Repository` workflows work the same way as the jpo-ode's.
+The jpo-ode README's
+[Publishing to Maven Central](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#publishing-to-maven-central)
+describes the workflows and tags, and its subsections cover
+[version numbers](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#version-numbers),
+[variables and secrets](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#variables-and-secrets)
+and
+[release approvals](https://github.com/CDOT-CV/jpo-ode/blob/develop/README.md#release-approvals).
+The differences in this repository are:
+
+* The version is set in one place, [jpo-geojsonconverter/pom.xml](jpo-geojsonconverter/pom.xml).
+  For a release, `jpoode.version` must also be a released version of the jpo-ode; the release
+  workflow fails otherwise.
+* Tags use the `jpo-geojsonconverter-` prefix, such as `jpo-geojsonconverter-4.1.0` for a release
+  and `jpo-geojsonconverter-4.1.0-SNAPSHOT1` for a snapshot.  A fork uses a name for the fork as the
+  prefix instead, such as `cdot-4.1.0`.
+* The `maven-central-release` and `maven-central-snapshot` environments and their secrets belong to
+  each repository, so they have to be set up in this repository as well as in the jpo-ode, along
+  with the `MAVEN_CENTRAL_PUBLISH` variable.  An organization that already publishes the jpo-ode
+  can reuse its namespace, Central Portal token and signing key.
+* Store the four publishing secrets only in the environments, not as repository or organization
+  secrets.  The callers pass all secrets to the publish job with `secrets: inherit`, which is how
+  the job receives the environment's secrets, but it also means a repository or organization secret
+  is used when the environment doesn't define one.  Repository and organization secrets can also be
+  read by other workflows without approval.
 
 [Back to top](#toc)

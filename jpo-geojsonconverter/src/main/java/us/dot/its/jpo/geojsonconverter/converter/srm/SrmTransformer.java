@@ -21,13 +21,13 @@ import java.time.ZonedDateTime;
 /**
  * KeyValueMapper that converts a keyless stream of SRM MessageFrames to a Key-Value Pair.
  * <dl>
- *     <dh>Key</dh>
+ *     <dt>Key</dt>
  *     <dd>RsuVehicleIdKey - The key contains the RSU ID and Vehicle ID. Note we don't use
  *     IntersectionId/Region in the key, because in the most general case a ProcessedSrm7 can have
  *     multiple requests with different IntersectionIDs</dd>
- *     <dh>Value</dh>
+ *     <dt>Value</dt>
  *     <dd>A {@link ProcessedSrm}</dd>
- * </dl>>
+ * </dl>
  */
 @Slf4j
 public class SrmTransformer
