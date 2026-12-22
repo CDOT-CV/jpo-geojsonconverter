@@ -519,8 +519,13 @@
                             <!-- Releases are approved in the GitHub maven-central-release environment, so publish
                                  without a second manual step in the Central Portal -->
                             <autoPublish>true</autoPublish>
-                            <!-- Wait until the artifacts are live so a publishing failure fails the workflow -->
-                            <waitUntil>published</waitUntil>
+                            <!-- Wait until Central validates the bundle so a validation failure (signatures, pom,
+                                 javadoc, sources) fails the workflow.  Don't wait until it is published: the
+                                 Central Portal can report a deployment as PUBLISHED well after the files are on
+                                 repo1.maven.org, longer than the plugin's 30 minute wait, which fails the
+                                 workflow for a release that succeeded.  Check the Central Portal or
+                                 repo1.maven.org to confirm the release is live -->
+                            <waitUntil>validated</waitUntil>
                         </configuration>
                     </plugin>
                 </plugins>

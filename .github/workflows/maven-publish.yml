@@ -138,10 +138,13 @@ jobs:
       # central-publishing-maven-plugin uploads the signed jar, sources, javadoc and flattened pom
       # as one bundle that Central validates and publishes all or nothing.  A failure before the
       # upload (javadoc, signing) uploads nothing, so the release can be re-run with the same
-      # version.  A timeout waiting for Central is different: the bundle was uploaded and may still
-      # be published, so check the deployment in the Central Portal before re-running.  Tests are
-      # skipped here because the ci workflow runs them.  The package-jar profile publishes a plain
-      # jar rather than a Spring Boot executable jar.
+      # version.  After the upload the plugin waits only until Central validates the bundle, not
+      # until it is published (see waitUntil in the pom), so a successful run means the release
+      # was accepted and Central is publishing it.  A failure or timeout after the upload is
+      # different: the bundle may still be published, so check the deployment in the Central
+      # Portal before re-running, because Central rejects a version that is already published.
+      # Tests are skipped here because the ci workflow runs them.  The package-jar profile
+      # publishes a plain jar rather than a Spring Boot executable jar.
       - name: Publish package
         run: |
           mvn -P release,package-jar --batch-mode deploy -DskipTests \
